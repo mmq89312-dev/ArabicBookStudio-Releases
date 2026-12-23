@@ -1,15 +1,13 @@
 {
-  "version": "2.4.0-beta",
-  "tag": "v2.4.0-beta",
+  "version": "2.4.1-beta",
+  "tag": "v2.4.1-beta",
   "channel": "beta",
-  "prerelease": true,
+  "prerelease": false,
   "released_at": "2026-12-23",
-  "asset_name": "ArabicBookStudio_v2.4_Portable.zip",
-  "sha256_asset_name": "ArabicBookStudio_v2.4_Portable.zip.sha256",
-  "download_url": "https://github.com/mmq89312-dev/ArabicBookStudio-Releases/releases/download/v2.4.0-beta/ArabicBookStudio_v2.4_Portable.zip",
-  "sha256_url": "https://github.com/mmq89312-dev/ArabicBookStudio-Releases/releases/download/v2.4.0-beta/ArabicBookStudio_v2.4_Portable.zip.sha256",
-  "sha256": "758a236ced5a580694af7f0e57c8de8593cd7dd68358b2b3a00c868488160ce0",
+  "asset_name": "ArabicBookStudio_clean_v70.zip",
+  "download_url": "https://github.com/mmq89312-dev/ArabicBookStudio-Releases/releases/download/v2.4.1-beta/ArabicBookStudio_clean_v70.zip",
+  "sha256": "1b0ae0845ee6591b14aaba768ab812d3a7848f9f5038c244ff0f6344cabaddd2",
   "license": "GNU AGPL v3",
   "signed": false,
-  "notes": "نسخة تجريبية محمولة لنظام ويندوز 10 و11؛ يُرجى التحقق من بصمة SHA-256 ومراجعة النص قبل النشر."
+  "notes": "تحسينات الواجهة وأزرار البطاقات، محاذاة RTL لتلميحات الكتب، وفصل عداد الترجمة اليومي من cache.sqlite."
 }

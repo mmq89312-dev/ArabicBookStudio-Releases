@@ -1,12 +1,15 @@
-﻿{
-    "version":  "2.4",
-    "tag":  "v2.4",
-    "release_date":  "2026-12-23",
-    "channel":  "stable",
-    "package_type":  "portable-zip",
-    "file_name":  "ArabicBookStudio_v2.4_Portable.zip",
-    "size_bytes":  119448154,
-    "sha256":  "758a236ced5a580694af7f0e57c8de8593cd7dd68358b2b3a00c868488160ce0",
-    "download_url":  "https://github.com/mmq89312-dev/ArabicBookStudio-Releases/releases/download/v2.4/ArabicBookStudio_v2.4_Portable.zip",
-    "notes_ar":  "إصلاح رموز الخطوط الإسلامية (u, s, b, c, f, e, h, v)، الأقواس المعكوسة والمكررة، البولد، واتجاه نافذة الهوامش في EPUB."
+{
+  "version": "2.4.0-beta",
+  "tag": "v2.4.0-beta",
+  "channel": "beta",
+  "prerelease": true,
+  "released_at": "2026-12-23",
+  "asset_name": "ArabicBookStudio_v2.4_Portable.zip",
+  "sha256_asset_name": "ArabicBookStudio_v2.4_Portable.zip.sha256",
+  "download_url": "https://github.com/mmq89312-dev/ArabicBookStudio-Releases/releases/download/v2.4.0-beta/ArabicBookStudio_v2.4_Portable.zip",
+  "sha256_url": "https://github.com/mmq89312-dev/ArabicBookStudio-Releases/releases/download/v2.4.0-beta/ArabicBookStudio_v2.4_Portable.zip.sha256",
+  "sha256": "758a236ced5a580694af7f0e57c8de8593cd7dd68358b2b3a00c868488160ce0",
+  "license": "GNU AGPL v3",
+  "signed": false,
+  "notes": "نسخة تجريبية محمولة لنظام ويندوز 10 و11؛ يُرجى التحقق من بصمة SHA-256 ومراجعة النص قبل النشر."
 }

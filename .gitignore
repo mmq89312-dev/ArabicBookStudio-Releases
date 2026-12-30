@@ -1,0 +1,17 @@
+# Backups & caches
+_bak_*/
+__pycache__/
+*.py[cod]
+*$py.class
+*.tmp
+*.epub.tmp
+*.abs_tmp
+
+# Local secrets & user settings (never commit API keys)
+gemini_config.json
+user_settings.json
+.env
+*.sqlite
+*_work/
+_translation_work/
+_v69_state/

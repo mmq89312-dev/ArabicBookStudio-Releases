@@ -14,6 +14,13 @@ from .api_client import (
     call_gemini_with_retry,
 )
 from .cache_manager import TranslationCache, compute_chunk_key
+from .context_helper import (
+    build_context_block,
+    format_discourse_hint,
+    is_complex_chunk,
+    load_or_build_discourse_map,
+    rank_translation_candidate,
+)
 from .exporter_gate4 import export_translated_docx, export_translated_epub3
 from .parser_gate1 import parse_input_book
 from .prompts import DOMAIN_LABELS_AR, build_system_prompt
@@ -35,7 +42,7 @@ except Exception:
     is_cacheable_status = lambda st: st not in ("fn_missing", "failed")
     predecode_arabic_honorifics = lambda s: s
 
-PROMPT_VERSION = "v2.6.0"
+PROMPT_VERSION = "v2.7.0"
 
 INTEGRITY_ADDENDUM = (
     "\n\n[ميثاق الأمانة العلمية الإلزامي]:\n"
@@ -583,8 +590,10 @@ class TranslationStudioWindow:
         try:
             import ai_models as _am
             model = _am.get_translation_model(use_claude=use_claude)
+            escalation_model = _am.get_escalation_model(use_claude=use_claude)
         except Exception:
             model = "claude-3-5-haiku-latest" if use_claude else "gemini-3.5-flash-lite"
+            escalation_model = "claude-sonnet-4-20250514" if use_claude else "gemini-2.5-pro"
         g_hash = hashlib.sha256(b"empty_glossary").hexdigest()[:12]
 
         out_list = []
@@ -594,6 +603,13 @@ class TranslationStudioWindow:
         if self.calib_var.get():
             chunks = chunks[:4]
             self._append_log("ℹ️ وضع عينة المعايرة مفعّل: سيتم ترجمة أول 4 مقاطع فقط.")
+
+        caller = call_claude_with_retry if use_claude else call_gemini_with_retry
+        dmap = load_or_build_discourse_map(
+            self.work_dir, self.file_var.get(), chunks, caller, api_key, model, self.stop_event
+        )
+        discourse_hint = format_discourse_hint(dmap)
+        prev_body_src, prev_body_dst = "", ""
 
         total = max(1, len(chunks))
         processed = 0
@@ -623,22 +639,30 @@ class TranslationStudioWindow:
                 if c_ok and c_dst:
                     out_list.append({**ch, "text": clean_src, "dst_text": c_dst})
                     audit_rows.append({"chunk_id": ch["chunk_id"], "page_number": idx, "status": "ready", "issues": []})
+                    if ch.get("kind") == "body":
+                        prev_body_src, prev_body_dst = clean_src, c_dst
                     self._append_log(f"[{idx}/{total}] من الكاش: {ch['chunk_id']}")
                     self._set_progress(idx / total * 100.0, f"جاري الترجمة ({idx}/{total}) — من الكاش", "متابعة سريعة")
                     continue
                 self.cache.delete_chunk(ckey)
 
-            # قفل الوسوم والمقتبسات قبل الإرسال (AST/XML Lock) وتقييد البرومبت بالوسوم النشطة فقط
+            # قفل الوسوم والمقتبسات قبل الإرسال (AST/XML Lock) + سياق الفقرة السابقة أو جملة الهامش
             send_text = clean_src
             vault = {}
             if self.locker is not None:
                 send_text, vault = self.locker.lock(clean_src, quarantine_quotes=True)
 
+            ctx_block = build_context_block(
+                kind=ch.get("kind", "body"),
+                prev_src=prev_body_src,
+                prev_dst=prev_body_dst,
+                footnote_context=ch.get("context", ""),
+                discourse_hint=discourse_hint,
+            )
             chunk_sys_prompt = build_system_prompt(
                 dom1, dom2, direction, active_lock_tokens=sorted(vault.keys())
-            ) + INTEGRITY_ADDENDUM
+            ) + INTEGRITY_ADDENDUM + ctx_block
             dyn_max = max(2048, min(8192, int(len(send_text) * 2.5) + 1024))
-            caller = call_claude_with_retry if use_claude else call_gemini_with_retry
 
             def _eval_text(raw_t: str):
                 d_txt = (raw_t or "").strip()
@@ -667,18 +691,44 @@ class TranslationStudioWindow:
                 self._append_log(f"[{idx}/{total}] فشل {ch['chunk_id']}: {res.get('error')}")
                 continue
 
-            dst, status, issues = _eval_text(res.get("text", ""))
+            best_raw = (res.get("text") or "").strip()
+            dst, status, issues = _eval_text(best_raw)
+            best_rank = rank_translation_candidate(status, issues, len(clean_src), dst)
             tok_in = int(res.get("tokens_in", 0) or 0)
             tok_out = int(res.get("tokens_out", 0) or 0)
 
-            # إعادة محاولة انتقائية واحدة عند وجود خلل حرج مع الاحتفاظ بالنتيجة الأفضل
+            # بوابة تدقيق انتقائية (Selective Gate 2) للمقاطع المعقدة فقط مع الاحتفاظ بالمرشح الأفضل
+            if is_cacheable_status(status) and is_complex_chunk(clean_src, status):
+                g2_prompt = (
+                    chunk_sys_prompt
+                    + "\n\n[البوابة 2 — تدقيق دقة انتقائي]: راجع الترجمة التالية مقابل الأصل، صحّح فقط خطأ المعنى أو النفي أو الضمائر أو الوسوم دون إضافة شرح أو بتر، وأعد النص المدقق كاملاً فقط."
+                )
+                g2_res = caller(
+                    api_key=api_key,
+                    system_prompt=g2_prompt,
+                    user_text=f"الأصل:\n{send_text}\n\nالترجمة:\n{best_raw}",
+                    model=model,
+                    on_status=self._append_log,
+                    stop_event=self.stop_event,
+                    max_output_tokens=dyn_max,
+                )
+                if g2_res.get("ok"):
+                    tok_in += int(g2_res.get("tokens_in", 0) or 0)
+                    tok_out += int(g2_res.get("tokens_out", 0) or 0)
+                    g2_dst, g2_st, g2_iss = _eval_text(g2_res.get("text", ""))
+                    g2_rank = rank_translation_candidate(g2_st, g2_iss, len(clean_src), g2_dst)
+                    if g2_rank <= best_rank:
+                        dst, status, issues, best_rank = g2_dst, g2_st, g2_iss, g2_rank
+
+            # تصعيد تلقائي لنموذج أقوى (Pro / Sonnet) عند وجود خلل حرج مع الاحتفاظ بالمرشح الأفضل
             if not is_cacheable_status(status):
                 err_notes = "; ".join(i.message for i in issues)
+                self._append_log(f"   ⬆️ تصعيد {ch['chunk_id']} إلى النموذج الأقوى ({escalation_model})...")
                 retry_res = caller(
                     api_key=api_key,
-                    system_prompt=chunk_sys_prompt + f"\n[إصلاح إلزامي]: {err_notes}. أعد ترجمة النص كاملاً بدقة.",
+                    system_prompt=chunk_sys_prompt + f"\n[إصلاح إلزامي]: {err_notes}. أعد ترجمة النص كاملاً بدقة دون بتر أو وسوم مخترعة.",
                     user_text=send_text,
-                    model=model,
+                    model=escalation_model,
                     on_status=self._append_log,
                     stop_event=self.stop_event,
                     max_output_tokens=dyn_max,
@@ -687,9 +737,9 @@ class TranslationStudioWindow:
                     tok_in += int(retry_res.get("tokens_in", 0) or 0)
                     tok_out += int(retry_res.get("tokens_out", 0) or 0)
                     r_dst, r_st, r_iss = _eval_text(retry_res.get("text", ""))
-                    rank_map = {"ready": 0, "term_review": 1, "fn_missing": 2}
-                    if (rank_map.get(r_st, 3), len(r_iss)) < (rank_map.get(status, 3), len(issues)):
-                        dst, status, issues = r_dst, r_st, r_iss
+                    r_rank = rank_translation_candidate(r_st, r_iss, len(clean_src), r_dst)
+                    if r_rank < best_rank:
+                        dst, status, issues, best_rank = r_dst, r_st, r_iss, r_rank
 
             if status != "ready":
                 self._append_log(f"   ⚠️ ملاحظة تدقيق ({status}) في {ch['chunk_id']}: {len(issues)} تنبيه")
@@ -699,6 +749,8 @@ class TranslationStudioWindow:
                     ckey, ch["chunk_id"], ch["kind"], ch["level"], clean_src, dst, "done",
                     [i.message for i in issues], tok_in, tok_out,
                 )
+                if ch.get("kind") == "body":
+                    prev_body_src, prev_body_dst = clean_src, dst
             else:
                 quarantined_ids.append(ch["chunk_id"])
                 self._append_log(f"   ⛔ لم يُحفظ {ch['chunk_id']} في الكاش (فشل حرج يتطلب إعادة ترجمة).")

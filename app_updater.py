@@ -6,7 +6,7 @@ from tkinter import ttk
 import urllib.request
 import webbrowser
 
-CURRENT_VERSION = "2.6.0"
+CURRENT_VERSION = "2.7.0"
 UPDATE_URL = "https://jade-travesseiro-fb83ae.netlify.app/update.json"
 
 def _ver_tuple(v):
@@ -37,7 +37,7 @@ def check_for_update(timeout=12):
         "latest_version": latest,
         "channel": data.get("channel", "friends-beta"),
         "download_url": data.get("download_url", ""),
-        "file_name": data.get("file_name", "ArabicBookStudio_v2.6.0.zip"),
+        "file_name": data.get("file_name", "ArabicBookStudio_v2.7.0.zip"),
         "sha256": str(data.get("sha256", "")).strip().lower(),
         "notes_ar": data.get("notes_ar", []),
         "mandatory": bool(data.get("mandatory", False)),

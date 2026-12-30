@@ -8,10 +8,94 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 _EMPTY_FN_PREFIX_RE = re.compile(r"^[\(\[]\s*[\)\]]\s*[-–—:.\s]*")
+_INLINE_TOKEN_RE = re.compile(r"(<(?:b|strong)>.*?</(?:b|strong)>|\[\[FN_[A-Za-z0-9_\-]+\]\])", re.I | re.S)
+_BOLD_INNER_RE = re.compile(r"^<(?:b|strong)>(.*)</(?:b|strong)>$", re.I | re.S)
+_FN_TOKEN_RE = re.compile(r"^\[\[FN_([A-Za-z0-9_\-]+)\]\]$")
+_STRAY_BOLD_TAG_RE = re.compile(r"</?(?:b|strong)>", re.I)
 
 
 def _clean_fn_text(text: str) -> str:
     return _EMPTY_FN_PREFIX_RE.sub("", (text or "").strip()).strip()
+
+
+def _fn_seq_maps(chunks: list[dict]) -> tuple[dict[str, str], list[tuple[str, str, str]]]:
+    """
+    Assigns sequential display numbers (1, 2, 3...) to footnote chunks and returns:
+    (id_to_display_num, [(fn_id, disp_num, clean_text), ...])
+    """
+    id_to_disp: dict[str, str] = {}
+    ordered_fns: list[tuple[str, str, str]] = []
+    seq = 0
+    for c in chunks:
+        if c.get("kind") != "footnote":
+            continue
+        raw_txt = (c.get("dst_text") or c.get("text") or "").strip()
+        clean_ft = _clean_fn_text(raw_txt)
+        if not clean_ft:
+            continue
+        seq += 1
+        fn_id = str(c.get("fn_id") or re.sub(r"^FN_", "", str(c.get("chunk_id") or seq))).strip()
+        disp = str(seq)
+        id_to_disp[fn_id] = disp
+        ordered_fns.append((fn_id, disp, clean_ft))
+    return id_to_disp, ordered_fns
+
+
+def _add_rich_runs_docx(paragraph, raw_text: str, id_to_disp: dict[str, str]) -> None:
+    """Renders preserved <b>/<strong> spans as Word bold runs and [[FN_id]] as superscript numbers."""
+    for part in _INLINE_TOKEN_RE.split(raw_text or ""):
+        if not part:
+            continue
+        mb = _BOLD_INNER_RE.match(part)
+        if mb:
+            inner = _STRAY_BOLD_TAG_RE.sub("", mb.group(1))
+            if inner:
+                r = paragraph.add_run(inner)
+                r.bold = True
+            continue
+        mf = _FN_TOKEN_RE.match(part)
+        if mf:
+            fid = mf.group(1)
+            disp = id_to_disp.get(fid, fid)
+            r = paragraph.add_run(f"({disp})")
+            r.font.superscript = True
+            r.bold = True
+            continue
+        clean_part = _STRAY_BOLD_TAG_RE.sub("", part)
+        if clean_part:
+            paragraph.add_run(clean_part)
+
+
+def _render_inline_xhtml(raw_text: str, id_to_disp: dict[str, str], linked_ids: set[str]) -> str:
+    """Safely renders <b>/<strong> as valid XHTML <strong> and [[FN_id]] as clickable EPUB3 noterefs."""
+    out: list[str] = []
+    for part in _INLINE_TOKEN_RE.split(raw_text or ""):
+        if not part:
+            continue
+        mb = _BOLD_INNER_RE.match(part)
+        if mb:
+            inner = _STRAY_BOLD_TAG_RE.sub("", mb.group(1))
+            if inner:
+                out.append(f"<strong>{html.escape(inner)}</strong>")
+            continue
+        mf = _FN_TOKEN_RE.match(part)
+        if mf:
+            fid = mf.group(1)
+            safe_fid = re.sub(r"[^A-Za-z0-9_\-]", "_", fid)
+            disp = id_to_disp.get(fid, fid)
+            if fid in id_to_disp:
+                linked_ids.add(fid)
+                out.append(
+                    f'<a epub:type="noteref" role="doc-noteref" class="noteref" '
+                    f'id="fnref_{safe_fid}" href="#fn_{safe_fid}"><sup>({html.escape(disp)})</sup></a>'
+                )
+            else:
+                out.append(f"<sup>({html.escape(disp)})</sup>")
+            continue
+        clean_part = _STRAY_BOLD_TAG_RE.sub("", part)
+        if clean_part:
+            out.append(html.escape(clean_part))
+    return "".join(out)
 
 
 def export_translated_docx(
@@ -23,7 +107,7 @@ def export_translated_docx(
     author: str = "",
     editor: str = "",
 ) -> Path:
-    """تصدير ملف Word مضبوط الاتجاه (LTR للإنجليزية / RTL للعربية) مع صفحة هوية مشروطة وثبات الصور والعناوين."""
+    """تصدير ملف Word مضبوط الاتجاه (LTR/RTL) مع صفحة هوية مشروطة وحفظ الخط العريض وإحالات الهوامش."""
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.oxml import OxmlElement
@@ -34,6 +118,7 @@ def export_translated_docx(
     final_title = (book_title or "").strip() or ("Translated Book" if is_ltr else "كتاب مترجم")
     final_author = (author or "").strip()
     final_editor = (editor or "").strip()
+    id_to_disp, ordered_fns = _fn_seq_maps(chunks)
     doc = Document()
 
     sectPr = doc.sections[0]._sectPr
@@ -74,9 +159,12 @@ def export_translated_docx(
     _add_id_line("❖ ──────── ❖", 12, False, (154, 138, 98), space_before=16)
     doc.add_page_break()
 
-    # توليد فهرس / جدول محتويات تلقائي من العناوين Heading 1/2/3
+    # جدول محتويات تلقائي من العناوين Heading 1/2/3
     toc_entries = [
-        (int(c.get("level", 1) or 1), (c.get("dst_text") or c.get("text") or "").strip())
+        (
+            int(c.get("level", 1) or 1),
+            _STRAY_BOLD_TAG_RE.sub("", re.sub(r"\[\[FN_[A-Za-z0-9_\-]+\]\]", "", (c.get("dst_text") or c.get("text") or ""))).strip(),
+        )
         for c in chunks
         if c.get("kind") == "heading"
         and int(c.get("level", 0) or 0) in (1, 2, 3)
@@ -93,7 +181,6 @@ def export_translated_docx(
             _set_p_dir(tp)
         doc.add_page_break()
 
-    footnotes = []
     for c in chunks:
         kind = c.get("kind", "body")
         lvl = int(c.get("level", 0) or 0)
@@ -101,7 +188,7 @@ def export_translated_docx(
 
         if kind == "figure":
             img_raw = c.get("image_path")
-            cap = txt or (c.get("caption") or "").strip()
+            cap = _STRAY_BOLD_TAG_RE.sub("", txt or (c.get("caption") or "").strip())
             p_img = doc.add_paragraph()
             p_img.paragraph_format.keep_with_next = True
             _set_p_dir(p_img, align_center=True)
@@ -117,32 +204,31 @@ def export_translated_docx(
                     r.italic = True
             continue
 
-        if not txt:
-            continue
-        if kind == "footnote":
-            clean_ft = _clean_fn_text(txt)
-            if clean_ft:
-                footnotes.append((c.get("chunk_id", ""), clean_ft))
+        if not txt or kind == "footnote":
             continue
         if kind == "heading" and lvl in (1, 2, 3):
-            hp = doc.add_heading(txt, level=lvl)
+            clean_h = _STRAY_BOLD_TAG_RE.sub("", re.sub(r"\[\[FN_[A-Za-z0-9_\-]+\]\]", "", txt)).strip()
+            hp = doc.add_heading(clean_h, level=lvl)
             hp.paragraph_format.keep_with_next = True
             _set_p_dir(hp)
         else:
-            bp = doc.add_paragraph(txt)
+            bp = doc.add_paragraph()
             bp.paragraph_format.line_spacing = 1.15
             _set_p_dir(bp)
+            _add_rich_runs_docx(bp, txt, id_to_disp)
 
-    if footnotes:
+    if ordered_fns:
         doc.add_page_break()
         fh = doc.add_heading("Footnotes" if is_ltr else "الهوامش", level=1)
         fh.paragraph_format.keep_with_next = True
         _set_p_dir(fh)
-        for idx_fn, (fid, ftxt) in enumerate(footnotes, 1):
-            disp_num = re.sub(r"^FN_", "", str(fid or idx_fn))
-            fp = doc.add_paragraph(f"[{disp_num}] {ftxt}")
+        for _fid, disp_num, ftxt in ordered_fns:
+            fp = doc.add_paragraph()
             fp.paragraph_format.line_spacing = 1.15
             _set_p_dir(fp)
+            r_num = fp.add_run(f"[{disp_num}] ")
+            r_num.bold = True
+            _add_rich_runs_docx(fp, ftxt, id_to_disp)
 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -158,7 +244,7 @@ def export_translated_epub3(
     author: str = "",
     editor: str = "",
 ) -> Path:
-    """تصدير EPUB3 Reflowable نظيف مع صفحة هوية مشروطة وبيانات dc:contributor بدون ألوان قسرية."""
+    """تصدير EPUB3 Reflowable نظيف مع صفحة هوية مشروطة وروابط حواشٍ منبثقة حقيقية وحفظ الخط العريض."""
     is_ltr = (direction == "ar_to_en")
     lang = "en" if is_ltr else "ar"
     dir_attr = "ltr" if is_ltr else "rtl"
@@ -166,9 +252,11 @@ def export_translated_epub3(
     final_title = (book_title or "").strip() or ("Translated Book" if is_ltr else "كتاب مترجم")
     final_author = (author or "").strip()
     final_editor = (editor or "").strip()
+    id_to_disp, ordered_fns = _fn_seq_maps(chunks)
 
     body_parts, toc_items, fn_parts = [], [], []
-    embedded_images: list[tuple[str, str, Path, str]] = []  # (item_id, href, src_path, media_type)
+    linked_fn_ids: set[str] = set()
+    embedded_images: list[tuple[str, str, Path, str]] = []
     h_idx = 0
     fig_idx = 0
 
@@ -176,11 +264,10 @@ def export_translated_epub3(
         kind = c.get("kind", "body")
         lvl = int(c.get("level", 0) or 0)
         raw_txt = (c.get("dst_text") or c.get("text") or "").strip()
-        txt = html.escape(raw_txt)
 
         if kind == "figure":
             img_raw = c.get("image_path")
-            cap = html.escape(raw_txt or (c.get("caption") or "").strip())
+            cap = html.escape(_STRAY_BOLD_TAG_RE.sub("", raw_txt or (c.get("caption") or "").strip()))
             if img_raw and Path(img_raw).is_file():
                 fig_idx += 1
                 src_p = Path(img_raw)
@@ -197,32 +284,36 @@ def export_translated_epub3(
                 body_parts.append(f'<p class="fig-fallback">{cap}</p>')
             continue
 
-        if not txt:
+        if not raw_txt or kind == "footnote":
             continue
-        if kind == "footnote":
-            clean_ft = html.escape(_clean_fn_text(raw_txt))
-            if not clean_ft:
-                continue
-            fid = html.escape(str(c.get("chunk_id", "fn")))
-            disp_num = html.escape(re.sub(r"^FN_", "", str(c.get("chunk_id", "fn"))))
-            rlm = "" if is_ltr else "&#x200F;"
-            fn_parts.append(
-                f'<aside epub:type="footnote" role="doc-footnote" id="{fid}" dir="{dir_attr}">'
-                f'<p>{rlm}<b>[{disp_num}]</b> {clean_ft}</p></aside>'
-            )
-        elif kind == "heading" and lvl in (1, 2, 3):
+        if kind == "heading" and lvl in (1, 2, 3):
             h_idx += 1
             hid = f"h_{h_idx}"
-            body_parts.append(f'<h{lvl} id="{hid}">{txt}</h{lvl}>')
-            toc_items.append((lvl, hid, txt))
+            clean_h = html.escape(_STRAY_BOLD_TAG_RE.sub("", re.sub(r"\[\[FN_[A-Za-z0-9_\-]+\]\]", "", raw_txt)).strip())
+            body_parts.append(f'<h{lvl} id="{hid}">{clean_h}</h{lvl}>')
+            toc_items.append((lvl, hid, clean_h))
         else:
-            body_parts.append(f"<p>{txt}</p>")
+            rich_html = _render_inline_xhtml(raw_txt, id_to_disp, linked_fn_ids)
+            body_parts.append(f"<p>{rich_html}</p>")
 
-    if fn_parts:
+    if ordered_fns:
         fn_title = "Footnotes" if is_ltr else "الهوامش"
+        rlm = "" if is_ltr else "&#x200F;"
+        back_aria = "Back to text" if is_ltr else "العودة إلى المتن"
+        for fn_id, disp_num, clean_ft in ordered_fns:
+            safe_fid = re.sub(r"[^A-Za-z0-9_\-]", "_", fn_id)
+            ft_html = _render_inline_xhtml(clean_ft, {}, set())
+            if fn_id in linked_fn_ids:
+                prefix = f'<a class="fn-back" role="doc-backlink" href="#fnref_{safe_fid}" aria-label="{back_aria}">({html.escape(disp_num)})</a>'
+            else:
+                prefix = f'<strong>[{html.escape(disp_num)}]</strong>'
+            fn_parts.append(
+                f'<aside epub:type="footnote" role="doc-footnote" id="fn_{safe_fid}" dir="{dir_attr}">'
+                f'<p>{rlm}{prefix} {ft_html}</p></aside>'
+            )
         body_parts.append(f'<section epub:type="footnotes" role="doc-endnotes"><h2>{fn_title}</h2>\n' + "\n".join(fn_parts) + "\n</section>")
 
-    css = f"""/* ArabicBookStudio v2.5.1 - Clean Reflowable EPUB3 Stylesheet (No Forced Colors) */
+    css = f"""/* ArabicBookStudio v2.7.0 - Clean Reflowable EPUB3 Stylesheet (No Forced Colors) */
 html, body {{
   direction: {dir_attr};
   text-align: {align};
@@ -253,6 +344,18 @@ h1, h2, h3 {{
   margin-bottom: 0.5em;
   break-after: avoid;
   page-break-after: avoid;
+}}
+
+a.noteref {{
+  text-decoration: none;
+  font-weight: bold;
+  padding: 0 0.08em;
+}}
+a.noteref sup {{ font-size: 0.75em; }}
+a.fn-back {{
+  text-decoration: none;
+  font-weight: bold;
+  {"margin-right" if is_ltr else "margin-left"}: 0.3em;
 }}
 
 figure.abs-figure {{

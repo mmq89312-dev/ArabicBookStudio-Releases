@@ -26,10 +26,11 @@ _MIXED_SCRIPT_RE = re.compile(
 _BENIGN_FLAG_RE = re.compile(r"(@|https?://|isbn|www\.|^\(\*\)$|^[+\-\d٠-٩\s]{7,}$)", re.IGNORECASE)
 _SPLIT_FN_STARTERS = ("قال:", "قالت:", "وبعده ", "وفي رواية", "ثم قال", "ثمّ قال", "وهو في ")
 
-# Verified fast vision models only (eliminates 18-min timeout stalls)
+# Strong vision escalation chain: Pro first for highest footnote/small-glyph precision, then fast Flash fallback
 _ESCALATION_MODELS = (
-    "gemini-3-flash-preview",
+    "gemini-2.5-pro",
     "gemini-2.5-flash",
+    "gemini-3-flash-preview",
 )
 
 
@@ -134,15 +135,24 @@ def enrich_uncertain_words(pages_data: list[dict]) -> int:
     return enriched_pages
 
 
-def _call_gemini_vision_json(api_key: str, model: str, prompt: str, img_b64: str, timeout: int = 45) -> tuple[dict | None, int]:
+def _call_gemini_vision_json(
+    api_key: str,
+    model: str,
+    prompt: str,
+    img_b64: str,
+    timeout: int = 55,
+    extra_crop_b64: str = "",
+) -> tuple[dict | None, int]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    req_parts: list[dict[str, Any]] = [
+        {"text": prompt},
+        {"inline_data": {"mime_type": "image/png", "data": img_b64}},
+    ]
+    if extra_crop_b64:
+        req_parts.append({"text": "صورة مكبّرة إضافية بدقة 330 DPI للثلث السفلي (منطقة الهوامش والحواشي):"})
+        req_parts.append({"inline_data": {"mime_type": "image/png", "data": extra_crop_b64}})
     payload = {
-        "contents": [{
-            "parts": [
-                {"text": prompt},
-                {"inline_data": {"mime_type": "image/png", "data": img_b64}},
-            ]
-        }],
+        "contents": [{"parts": req_parts}],
         "generationConfig": {
             "temperature": 0.0,
             "responseMimeType": "application/json",
@@ -230,6 +240,12 @@ def escalate_footnote_mismatch_pages(
             else:
                 pix = doc[p_num - 1].get_pixmap(dpi=300, colorspace=fitz.csRGB)
                 img_b64 = base64.b64encode(pix.tobytes("png")).decode("ascii")
+                crop_b64 = ""
+                try:
+                    import ocr_precision_v27 as _ocr27
+                    crop_b64 = _ocr27.render_footnote_crop_b64(doc, p_num - 1, dpi=330, bottom_fraction=0.44)
+                except Exception:
+                    crop_b64 = ""
 
                 hint_parts = []
                 if item["missing"]:
@@ -239,10 +255,10 @@ def escalate_footnote_mismatch_pages(
                 hint_str = " | ".join(hint_parts)
 
                 prompt = (
-                    "أنت محقق كتب عربية ومخرج مطبعي فائق الدقة. أعد قراءة صورة هذه الصفحة بدقة 100%.\n"
+                    "أنت محقق كتب عربية ومخرج مطبعي فائق الدقة. أعد قراءة صورة هذه الصفحة بدقة 100% (ومرفق معها قصّ مكبّر لمنطقة الهوامش بدقة 330 DPI).\n"
                     f"تنبيه: {hint_str}.\n"
-                    "القواعد:\n"
-                    "1. دقّق في أرقام إحالات الهوامش الصغيرة داخل المتن (١) (٢)... ولا تُسقط أي رقم.\n"
+                    "القواعد الصارمة:\n"
+                    "1. دقّق في أرقام إحالات الهوامش الصغيرة داخل المتن (١) (٢)... ولا تُسقط أي رقم ولا تُخمّن أي رقم غير موجود بالصورة.\n"
                     "2. افصل الحواشي السفلية تحت الخط الفاصل في footnote_items فقط (لا تكررها في المتن).\n"
                     "3. أي نص تحت الخط الفاصل بلا رقم هامش جديد صُنّفه في blocks بنوع \"footnote_continuation\".\n"
                     "4. ميّز بين الرقم «٥» وحرف «هـ» (لا تكتب هـ ه)، واحفظ أقواس [ ] و( ) و﴿ ﴾ وحوّل ی/ک إلى ي/ك.\n"
@@ -254,7 +270,9 @@ def escalate_footnote_mismatch_pages(
                 parsed = None
                 for model in _ESCALATION_MODELS:
                     try:
-                        parsed, tok = _call_gemini_vision_json(api_key, model, prompt, img_b64, timeout=45)
+                        parsed, tok = _call_gemini_vision_json(
+                            api_key, model, prompt, img_b64, timeout=55, extra_crop_b64=crop_b64
+                        )
                         total_tokens += tok
                         if parsed and isinstance(parsed.get("blocks"), list):
                             used_model = model

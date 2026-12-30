@@ -6238,6 +6238,13 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                 from translation_studio.cache_manager import TranslationCache, compute_chunk_key
                 from translation_studio.api_client import call_gemini_with_retry, call_claude_with_retry
                 from translation_studio.prompts import build_system_prompt
+                from translation_studio.context_helper import (
+                    build_context_block,
+                    format_discourse_hint,
+                    is_complex_chunk,
+                    load_or_build_discourse_map,
+                    rank_translation_candidate,
+                )
                 from translation_studio.exporter_gate4 import export_translated_docx, export_translated_epub3
                 from translation_studio.ui_translation_window import PROMPT_VERSION
             except Exception as imp_err:
@@ -6295,8 +6302,10 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                     if use_claude
                     else (self.gemini_model_var.get().strip() if hasattr(self, "gemini_model_var") else _am_tr.get_translation_model(use_claude=False))
                 )
+                escalation_model = _am_tr.get_escalation_model(use_claude=use_claude)
             except Exception:
                 model = "claude-3-5-haiku-latest" if use_claude else "gemini-3.5-flash-lite"
+                escalation_model = "claude-sonnet-4-20250514" if use_claude else "gemini-2.5-pro"
 
             sample_txt = "\n".join((c.get("text") or "") for c in chunks[:8])[:2500]
             ar_chars = sum(1 for ch in sample_txt if "\u0600" <= ch <= "\u06FF")
@@ -6386,6 +6395,11 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
             completed_all = False
             caller = call_claude_with_retry if use_claude else call_gemini_with_retry
 
+            # Pass 0: خريطة الأعلام والضمائر والكتب (مخزّنة في الكاش للكتاب كله)
+            dmap = load_or_build_discourse_map(work_dir, src_path, chunks, caller, api_key, model, stop_ev)
+            discourse_hint = format_discourse_hint(dmap)
+            prev_body_src, prev_body_dst = "", ""
+
             try:
                 for idx, ch in enumerate(chunks, 1):
                     while self.pause_event.is_set() and not stop_ev.is_set():
@@ -6420,6 +6434,8 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                         if c_ok and c_dst:
                             out_chunks.append({**ch, "text": clean_src, "dst_text": c_dst})
                             audit_rows.append({"chunk_id": ch["chunk_id"], "page_number": idx, "status": "ready", "issues": []})
+                            if ch.get("kind") == "body":
+                                prev_body_src, prev_body_dst = clean_src, c_dst
                             done_cnt += 1
                             pct = int(done_cnt / total_chunks * 100)
                             self.root.after(0, lambda p=pct, d=done_cnt: self._set_progress(p, f"ترجمة ({d}/{total_chunks}) — من الكاش"))
@@ -6432,7 +6448,14 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                     if guards_ready and locker is not None:
                         send_text, vault = locker.lock(clean_src, quarantine_quotes=True)
 
-                    sys_prompt = build_system_prompt(dom1, dom2, direction, active_lock_tokens=sorted(vault.keys())) + glossary_note
+                    ctx_block = build_context_block(
+                        kind=ch.get("kind", "body"),
+                        prev_src=prev_body_src,
+                        prev_dst=prev_body_dst,
+                        footnote_context=ch.get("context", ""),
+                        discourse_hint=discourse_hint,
+                    )
+                    sys_prompt = build_system_prompt(dom1, dom2, direction, active_lock_tokens=sorted(vault.keys())) + glossary_note + ctx_block
                     dyn_max = max(2048, min(8192, int(len(send_text) * 2.5) + 1024))
 
                     def _eval_inline(raw_t: str):
@@ -6465,18 +6488,40 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                         _update_job(done_cnt, "in_progress")
                         break
                     if res.get("ok"):
-                        dst, status, issues = _eval_inline(res.get("text") or "")
+                        best_raw = (res.get("text") or "").strip()
+                        dst, status, issues = _eval_inline(best_raw)
+                        best_rank = rank_translation_candidate(status, issues, len(clean_src), dst)
                         tok_in = int(res.get("tokens_in", 0) or 0)
                         tok_out = int(res.get("tokens_out", 0) or 0)
 
-                        # إعادة محاولة واحدة عند الفشل الحرج مع الاحتفاظ بالمرشح الأفضل
+                        # البوابة 2 الانتقائية للمقاطع المركّبة فقط مع الاحتفاظ بالمرشّح الأفضل
+                        if is_cacheable_status(status) and is_complex_chunk(clean_src, status):
+                            g2_res = caller(
+                                api_key=api_key,
+                                system_prompt=sys_prompt + "\n\n[البوابة 2 — تدقيق دقة انتقائي]: راجع الترجمة مقابل الأصل وصحّح أي خطأ في المعنى أو النفي أو الضمائر دون شرح أو بتر، وأعد النص المدقق كاملاً فقط.",
+                                user_text=f"الأصل:\n{send_text}\n\nالترجمة:\n{best_raw}",
+                                model=model,
+                                on_status=lambda m: self.root.after(0, lambda msg=m: self._append_log(msg)),
+                                stop_event=stop_ev,
+                                max_output_tokens=dyn_max,
+                            )
+                            if g2_res.get("ok"):
+                                tok_in += int(g2_res.get("tokens_in", 0) or 0)
+                                tok_out += int(g2_res.get("tokens_out", 0) or 0)
+                                g2_dst, g2_st, g2_iss = _eval_inline(g2_res.get("text") or "")
+                                g2_rank = rank_translation_candidate(g2_st, g2_iss, len(clean_src), g2_dst)
+                                if g2_rank <= best_rank:
+                                    dst, status, issues, best_rank = g2_dst, g2_st, g2_iss, g2_rank
+
+                        # تصعيد تلقائي إلى النموذج الأقوى (Pro / Sonnet) عند الفشل الحرج
                         if not is_cacheable_status(status):
                             err_notes = "; ".join(i.message for i in issues)
+                            self.root.after(0, lambda cid=ch["chunk_id"], em=escalation_model: self._append_log(f"   ⬆️ تصعيد {cid} إلى النموذج الأقوى ({em})..."))
                             r_res = caller(
                                 api_key=api_key,
                                 system_prompt=sys_prompt + f"\n[إصلاح إلزامي]: {err_notes}. أعد ترجمة النص كاملاً دون بتر أو وسوم مخترعة.",
                                 user_text=send_text,
-                                model=model,
+                                model=escalation_model,
                                 on_status=lambda m: self.root.after(0, lambda msg=m: self._append_log(msg)),
                                 stop_event=stop_ev,
                                 max_output_tokens=dyn_max,
@@ -6485,9 +6530,9 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                                 tok_in += int(r_res.get("tokens_in", 0) or 0)
                                 tok_out += int(r_res.get("tokens_out", 0) or 0)
                                 r_dst, r_st, r_iss = _eval_inline(r_res.get("text") or "")
-                                rank_map = {"ready": 0, "term_review": 1, "fn_missing": 2}
-                                if (rank_map.get(r_st, 3), len(r_iss)) < (rank_map.get(status, 3), len(issues)):
-                                    dst, status, issues = r_dst, r_st, r_iss
+                                r_rank = rank_translation_candidate(r_st, r_iss, len(clean_src), r_dst)
+                                if r_rank < best_rank:
+                                    dst, status, issues, best_rank = r_dst, r_st, r_iss, r_rank
 
                         if status != "ready":
                             self.root.after(0, lambda cid=ch["chunk_id"], st=status, n=len(issues): self._append_log(f"   ⚠️ تدقيق ({st}) في {cid}: {n} ملاحظة"))
@@ -6498,6 +6543,8 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                                 clean_src, dst, "done", [i.message for i in issues],
                                 tok_in, tok_out,
                             )
+                            if ch.get("kind") == "body":
+                                prev_body_src, prev_body_dst = clean_src, dst
                         else:
                             quarantined_ids.append(ch["chunk_id"])
                             self.root.after(0, lambda cid=ch["chunk_id"]: self._append_log(f"   ⛔ لم يُحفظ {cid} في الكاش (فشل حرج — أُضيف لقائمة إعادة الترجمة)."))

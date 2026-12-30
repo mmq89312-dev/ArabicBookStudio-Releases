@@ -89,6 +89,11 @@ def get_translation_model(use_claude: bool = False) -> str:
     return prefs["claude_model"] if use_claude else prefs["gemini_model"]
 
 
+def get_escalation_model(use_claude: bool = False) -> str:
+    """Stronger reasoning model used exclusively for critical retries, poetry, and visual OCR escalation."""
+    return "claude-sonnet-4-20250514" if use_claude else "gemini-2.5-pro"
+
+
 def get_formatter_models(provider: str) -> list[str]:
     prefs = load_model_preferences()
     if provider == "claude":

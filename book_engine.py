@@ -37,7 +37,7 @@ if not shutil.which("tesseract"):
         pytesseract.pytesseract.tesseract_cmd = str(win_tesseract)
 
 
-APP_VERSION = "2.6.0 Pro"
+APP_VERSION = "2.7.0 Pro"
 _VOUCHER_SECRET = b"HERITAGE-BOOK-APP-2026-COMMERCIAL-KEY"
 _DEFAULT_TOKENS_PER_PAGE = 1700
 _MAX_TOKENS_PER_PAGE = 2500
@@ -556,9 +556,14 @@ def _preprocess_for_ocr(img: Image.Image) -> Image.Image:
     return gray.point(lut)
 
 
-def _encode_image_b64(image_path: str, max_dim: int = 1550, quality: int = 84) -> str:
+def _encode_image_b64(image_path: str, max_dim: int = 1650, quality: int = 86) -> str:
     with Image.open(image_path) as src_img:
         img = src_img.convert("RGB")
+        try:
+            import ocr_precision_v27 as _ocr27
+            img = _ocr27.enhance_page_image_for_ocr(img)
+        except Exception:
+            pass
         cur_max = max(img.size)
         if cur_max > max_dim:
             scale = max_dim / cur_max
@@ -1617,18 +1622,34 @@ def extract_page_content_gemini(
     cancel_event: threading.Event | None = None,
     pause_event: threading.Event | None = None,
     blueprint_hint: str = "",
+    prev_page_context: str = "",
 ) -> dict:
     global _PREFERRED_MODEL
-    b64_img = _encode_image_b64(page_info["image_path"], max_dim=1550, quality=84)
+    b64_img = _encode_image_b64(page_info["image_path"], max_dim=1650, quality=86)
+
+    prev_ctx = (prev_page_context or str(page_info.get("prev_page_context") or "")).strip()
+    if not prev_ctx:
+        try:
+            import ocr_precision_v27 as _ocr27
+            img_p = Path(str(page_info.get("image_path") or ""))
+            cand_cache = img_p.parent.parent / "json_cache"
+            prev_ctx = _ocr27.load_prev_page_context_from_cache(cand_cache, int(page_info.get("page_number") or 0))
+        except Exception:
+            prev_ctx = ""
+
+    ocr_user_prompt = f"فرّغ وحلّل صفحة رقم {page_info['page_number']} تحليلاً مطبعياً وتحريرياً جاهزاً للنشر."
+    if prev_ctx:
+        ocr_user_prompt += (
+            f"\n[سياق نهاية الصفحة السابقة (للقراءة فقط — لا تُعد تفريغه)]: «{prev_ctx}»\n"
+            "إذا كان أول سطر في هذه الصفحة تكملة لجملة الصفحة السابقة فاضبط continues_from_prev=true ولا تصنّفه عنواناً."
+        )
 
     payload = {
         "systemInstruction": {"parts": [{"text": _EDITORIAL_SYSTEM_PROMPT}]},
         "contents": [
             {
                 "parts": [
-                    {
-                        "text": f"فرّغ وحلّل صفحة رقم {page_info['page_number']} تحليلاً مطبعياً وتحريرياً جاهزاً للنشر."
-                    },
+                    {"text": ocr_user_prompt},
                     {"inline_data": {"mime_type": "image/jpeg", "data": b64_img}},
                 ]
             }
@@ -8206,21 +8227,33 @@ def run_book_conversion(
                 log(f"[مراجعة ما قبل التصدير V69.2 — جولة {_pass_idx}] تم استرجاع ({_rec_now}) إحالة هامش بصرياً؛ جارٍ إعادة الفحص...")
                 continue
 
-        # 3) الحل الأخير للهوامش اليتيمة المتبقية: وضع الإحالة حسب السياق وتوثيقها في التقرير
+        # 3) سياسة v2.7.0 (Zero-Guessing Policy): منع التخمين السياقي افتراضياً والاكتفاء بالتصعيد البصري 330 DPI + التوثيق للمراجعة
         if _v69_fn_issues:
-            _ctx_placed = _v69_2_context_place_orphan_footnotes(
-                _v69_ordered_pages,
-                _v69_fn_issues,
-                api_key=str(locals().get("api_key") or ""),
-                on_log=log,
-            )
-            if _ctx_placed > 0:
-                try:
-                    _sp_get_list("fn_issues").clear()
-                    _v69_fn_issues = _audit_footnote_integrity(_v69_ordered_pages, on_log=log) or []
-                except Exception:
-                    pass
-                log(f"[مراجعة ما قبل التصدير V69.2] تم إنقاذ ({_ctx_placed}) إحالة هامش حسب السياق وتوثيقها في التقرير؛ جارٍ التصدير.")
+            try:
+                import ocr_precision_v27 as _ocr27_chk
+                for _pg_chk in _v69_ordered_pages:
+                    _ocr27_chk.validate_ocr_page_integrity(_pg_chk)
+            except Exception:
+                pass
+            if str(os.environ.get("ABS_ALLOW_FOOTNOTE_GUESSING", "0")).strip().lower() in ("1", "true", "yes"):
+                _ctx_placed = _v69_2_context_place_orphan_footnotes(
+                    _v69_ordered_pages,
+                    _v69_fn_issues,
+                    api_key=str(locals().get("api_key") or ""),
+                    on_log=log,
+                )
+                if _ctx_placed > 0:
+                    try:
+                        _sp_get_list("fn_issues").clear()
+                        _v69_fn_issues = _audit_footnote_integrity(_v69_ordered_pages, on_log=log) or []
+                    except Exception:
+                        pass
+                    log(f"[مراجعة ما قبل التصدير V69.2] تم إنقاذ ({_ctx_placed}) إحالة هامش حسب السياق وتوثيقها في التقرير.")
+            else:
+                log(
+                    f"[بوابة الأمانة v2.7.0] تم إيقاف التخمين السياقي للهوامش المتبقية ({len(_v69_fn_issues)} ملاحظة) "
+                    "وتوثيقها للمراجعة البصرية في تقرير التدقيق."
+                )
     # === END V69.2 ===
 
     # === V69.7: تحديث برومبت المحقق الفقيه + مطابقة الفهرس Pass 1 & Pass 2 + كشف المحقق ===

@@ -516,33 +516,28 @@ def _attach_translation_counter(root, widget):
             if ch.winfo_class() == "Label":
                 txt = str(ch.cget("text") or "")
                 bg = str(ch.cget("bg") or "").lower()
-                if ("المتبقي اليوم:" in txt or "المحوّل اليوم:" in txt) and bg not in ("#ffffff", "#f5f5f0", "#faf8f5", "#fdfbf7", "white", "systembuttonface"):
+                if ("المتبقي اليوم:" in txt or "المحوّل اليوم:" in txt or "الرقمنة:" in txt) and bg not in ("#ffffff", "#f5f5f0", "#faf8f5", "#fdfbf7", "#f4f2ec", "white", "systembuttonface"):
                     parent = ch.master
                     if not getattr(parent, "_trans_counter_added", False):
                         parent._trans_counter_added = True
                         fg = ch.cget("fg")
                         fnt = ch.cget("font")
                         rem_p, lim_p = _read_translation_counter_state()
-                        hdr_t = tk.Label(parent, text="\u202b\u25cf عداد الترجمة اليومي\u202c", bg=ch.cget("bg"), fg="#F2E3B6", font=("Segoe UI", 8, "bold"), anchor="e")
                         lbl_tr = tk.Label(
                             parent,
-                            text=f"\u202bمتبقي الترجمة: \u200e{rem_p}\u200e صفحة\u202c\n\u202bسقف الترجمة: \u200e{lim_p}\u200e صفحة\u202c",
-                            bg=ch.cget("bg"), fg=fg, font=fnt, anchor="e", justify="right",
+                            text=f"\u202bالترجمة اليوم: \u200e{rem_p} / {lim_p}\u200e صفحة\u202c",
+                            bg=ch.cget("bg"), fg="#F3E5C2", font=fnt, anchor="e", justify="right",
                         )
-                        sep = tk.Frame(parent, bg="#285D4D", height=1)
-                        hdr_d = tk.Label(parent, text="\u202b\u25cf عداد الرقمنة اليومي\u202c", bg=ch.cget("bg"), fg="#F2E3B6", font=("Segoe UI", 8, "bold"), anchor="e")
-                        for w in (hdr_t, lbl_tr, sep, hdr_d):
-                            if w is sep:
-                                w.pack(before=ch, fill="x", padx=4, pady=(5, 4))
-                            else:
-                                w.pack(before=ch, fill="x", padx=2, pady=(1, 0))
+                        sep = tk.Frame(parent, bg="#245444", height=1)
+                        lbl_tr.pack(before=ch, fill="x", padx=2, pady=(0, 3))
+                        sep.pack(before=ch, fill="x", padx=2, pady=(1, 4))
 
                         def _poll_tr(lbl=lbl_tr):
                             try:
                                 if not lbl.winfo_exists():
                                     return
                                 r_p, l_p = _read_translation_counter_state()
-                                lbl.config(text=f"\u202bمتبقي الترجمة: \u200e{r_p}\u200e صفحة\u202c\n\u202bسقف الترجمة: \u200e{l_p}\u200e صفحة\u202c")
+                                lbl.config(text=f"\u202bالترجمة اليوم: \u200e{r_p} / {l_p}\u200e صفحة\u202c")
                                 root.after(5000, _poll_tr)
                             except Exception:
                                 pass

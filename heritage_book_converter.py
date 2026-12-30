@@ -266,24 +266,25 @@ class BookConverterGUI:
         self.root.minsize(940, 720)
         self.root.resizable(True, True)
 
-        self.bg_canvas = "#F2EFE9"
-        self.nav_bg = "#12382D"
-        self.nav_active = "#1D5A48"
-        self.card_bg = "#FCFBF9"
-        self.card_border = "#E2DCD0"
-        self.line_soft = "#EFEAE0"
-        self.tint_sand = "#F5F1E6"
-        self.tint_mint = "#E9F3EE"
-        self.emerald = "#165743"
-        self.gold = "#B68927"
-        self.gold_hover = "#9C731D"
-        self.gold_soft = "#F2E3B6"
-        self.notice_bg = "#FAF5E8"
-        self.notice_border = "#E0CA96"
-        self.notice_fg = "#4D3C15"
-        self.danger = "#A63A3A"
-        self.ink = "#202724"
-        self.muted = "#5E6862"
+        self.bg_canvas = "#F4F2EC"
+        self.nav_bg = "#0E2B23"
+        self.nav_active = "#185945"
+        self.card_bg = "#FFFFFF"
+        self.card_border = "#E2DDD2"
+        self.line_soft = "#ECE8DF"
+        self.tint_sand = "#F6F3EA"
+        self.tint_mint = "#EAF4EF"
+        self.emerald = "#155E47"
+        self.gold = "#C29B47"
+        self.gold_hover = "#A78133"
+        self.gold_soft = "#F3E5C2"
+        self.notice_bg = "#FBF7EC"
+        self.notice_border = "#E6D6AE"
+        self.notice_fg = "#5A4519"
+        self.danger = "#C44545"
+        self.ink = "#1A2622"
+        self.muted = "#5E6E67"
+        self.header_page_title_var = tk.StringVar(value=_ui_txt("الرقمنة والترجمة"))
 
         self.font_ui = _pick_best_ui_font(self.root)
         self.root.configure(bg=self.bg_canvas)
@@ -440,7 +441,7 @@ class BookConverterGUI:
         parent: tk.Widget,
         title: str,
         badge_var: tk.StringVar | None = None,
-        pady: int = 6,
+        pady: int = 7,
     ) -> tk.Frame:
         card = tk.Frame(
             parent,
@@ -450,27 +451,27 @@ class BookConverterGUI:
             bd=0,
         )
         card._is_card_box = True
-        card.pack(fill="x", padx=20, pady=(pady, 0))
-        _sh = tk.Frame(parent, bg="#D8D2C5", height=3, bd=0)
+        card.pack(fill="x", padx=22, pady=(pady, 0))
+        _sh = tk.Frame(parent, bg="#E4DFD4", height=2, bd=0)
         _sh._is_card_shadow = True
-        _sh.pack(fill="x", padx=(22, 18), pady=(0, pady))
+        _sh.pack(fill="x", padx=(24, 20), pady=(0, pady))
         _ac = tk.Frame(card, bg=self.gold, height=2, bd=0)
         _ac._is_card_accent = True
         _ac.pack(fill="x")
 
-        head = tk.Frame(card, bg="#EFF5F1")
-        head.pack(fill="x", pady=(0, 4))
+        head = tk.Frame(card, bg="#F8F6F1")
+        head.pack(fill="x")
 
         _ct = tk.Label(
             head,
             text=_ui_txt(title),
-            font=(self.font_ui, 11, "bold"),
-            bg="#EFF5F1",
+            font=(self.font_ui, 10, "bold"),
+            bg="#F8F6F1",
             fg=self.nav_bg,
             anchor="e",
             justify=tk.RIGHT,
             padx=4,
-            pady=4,
+            pady=7,
         )
         _ct._is_card_title = True
         _ct.pack(side="right", padx=16)
@@ -479,59 +480,62 @@ class BookConverterGUI:
             _bd = tk.Label(
                 head,
                 textvariable=badge_var,
-                font=(self.font_ui, 9, "bold"),
+                font=(self.font_ui, 8, "bold"),
                 bg=self.tint_mint,
                 fg=self.emerald,
                 padx=10,
-                pady=2,
+                pady=3,
             )
             _bd._is_badge = True
-            _bd.pack(side="left", padx=16, pady=3)
+            _bd.pack(side="left", padx=16, pady=5)
 
-        tk.Frame(card, bg=self.line_soft, height=1).pack(fill="x", padx=16, pady=(0, 8))
+        tk.Frame(card, bg=self.line_soft, height=1).pack(fill="x", padx=0, pady=(0, 10))
 
         body = tk.Frame(card, bg=self.card_bg)
-        body.pack(fill="x", padx=16, pady=(0, 12))
+        body.pack(fill="x", padx=18, pady=(0, 14))
         return body
 
     def _build_layout(self) -> None:
-        sidebar = tk.Frame(self.root, bg=self.nav_bg, width=225)
+        sidebar = tk.Frame(self.root, bg=self.nav_bg, width=232)
         self._sidebar_ref = sidebar
         sidebar.pack(side="right", fill="y")
         sidebar.pack_propagate(False)
 
+        # رأس العلامة التجاري الأفقي العصري (يوفر ارتفاعاً ويعطي مظهراً احترافياً)
         brand = tk.Frame(sidebar, bg=self.nav_bg)
-        brand.pack(fill="x", padx=16, pady=(18, 12))
+        brand.pack(fill="x", padx=14, pady=(14, 10))
         try:
             _lp = Path(__file__).resolve().parent / "app_logo.png"
             if _lp.is_file():
                 from PIL import Image as _PImg, ImageTk as _PImgTk
-                self._brand_logo_img = _PImgTk.PhotoImage(_PImg.open(_lp).resize((46, 46), _PImg.Resampling.LANCZOS))
-                tk.Label(brand, image=self._brand_logo_img, bg=self.nav_bg).pack(anchor="e", pady=(0, 6))
+                self._brand_logo_img = _PImgTk.PhotoImage(_PImg.open(_lp).resize((38, 38), _PImg.Resampling.LANCZOS))
+                tk.Label(brand, image=self._brand_logo_img, bg=self.nav_bg).pack(side="right", padx=(0, 2))
         except Exception:
             pass
+        brand_txt = tk.Frame(brand, bg=self.nav_bg)
+        brand_txt.pack(side="right", fill="x", expand=True, padx=(0, 10))
         tk.Label(
-            brand,
+            brand_txt,
             text=_ui_txt("رقمنة الكتب العربية"),
-            font=(self.font_ui, 13, "bold"),
+            font=(self.font_ui, 11, "bold"),
             bg=self.nav_bg,
             fg="#FCFBF9",
             anchor="e",
             justify=tk.RIGHT,
-        ).pack(anchor="e")
+        ).pack(fill="x")
         tk.Label(
-            brand,
+            brand_txt,
             text=_ui_txt(f"إصدار النشر {self.clean_ver}"),
             font=(self.font_ui, 8, "bold"),
             bg=self.nav_bg,
             fg=self.gold_soft,
             anchor="e",
             justify=tk.RIGHT,
-        ).pack(anchor="e", pady=(2, 0))
+        ).pack(fill="x", pady=(1, 0))
 
-        tk.Frame(sidebar, bg=self.gold, height=2).pack(fill="x", padx=16, pady=(0, 14))
+        tk.Frame(sidebar, bg=self.gold, height=2).pack(fill="x", padx=14, pady=(0, 8))
 
-        menu_items = [
+        self._menu_titles = [
             "الرقمنة والترجمة",
             "تنسيق وإخراج الكتاب",
             "مفتاح API والإعدادات",
@@ -539,24 +543,25 @@ class BookConverterGUI:
             "كتب قيد الإنجاز",
             "المظهر والثيم",
         ]
-        for idx, label in enumerate(menu_items):
+        menu_icons = ["◆", "▤", "⚙", "◈", "◷", "◐"]
+        for idx, (label, ico) in enumerate(zip(self._menu_titles, menu_icons)):
             btn = tk.Button(
                 sidebar,
-                text=_ui_txt(label),
+                text=_ui_txt(f"{ico}  {label}"),
                 command=lambda i=idx: self._select_page(i),
                 font=(self.font_ui, 9, "bold"),
                 relief="flat",
                 bd=0,
                 anchor="e",
-                padx=16,
-                pady=8,
+                padx=14,
+                pady=6,
                 cursor="hand2",
             )
             btn.pack(fill="x", padx=10, pady=2)
             self.nav_buttons.append(btn)
 
-        # قسم أدوات النشر السريعة الموحّد داخل الشريط الجانبي (بدون أزرار مكررة أو متضاربة)
-        tk.Frame(sidebar, bg="#285B49", height=1).pack(fill="x", padx=16, pady=(8, 6))
+        # قسم أدوات النشر السريعة الموحّد داخل الشريط الجانبي
+        tk.Frame(sidebar, bg="#245444", height=1).pack(fill="x", padx=14, pady=(8, 6))
         tk.Label(
             sidebar,
             text=_ui_txt("أدوات النشر السريعة"),
@@ -565,7 +570,7 @@ class BookConverterGUI:
             fg=self.gold_soft,
             anchor="e",
             justify=tk.RIGHT,
-        ).pack(fill="x", padx=16, pady=(0, 4))
+        ).pack(fill="x", padx=14, pady=(0, 4))
 
         def _open_epub_editor_action():
             try:
@@ -581,35 +586,35 @@ class BookConverterGUI:
             except Exception:
                 _v24_pick_and_open_epub(self)
 
-        def _make_tool_btn(label: str, cmd, fg_col: str = "#DCE5E0"):
+        def _make_tool_btn(label: str, cmd, fg_col: str = "#DCE8E2"):
             tb = tk.Button(
                 sidebar,
                 text=_ui_txt(label),
                 command=cmd,
-                bg="#153D31",
+                bg="#13362C",
                 fg=fg_col,
-                activebackground="#1D5A48",
+                activebackground="#185945",
                 activeforeground="#FFFFFF",
                 font=(self.font_ui, 9, "bold"),
                 relief="flat",
                 bd=0,
                 anchor="e",
-                padx=16,
-                pady=6,
+                padx=14,
+                pady=5,
                 cursor="hand2",
             )
             tb.pack(fill="x", padx=10, pady=2)
             return tb
 
-        self._tool_btn_editor = _make_tool_btn("محرر EPUB", _open_epub_editor_action, "#EEF4F0")
-        self._v24_btn = _make_tool_btn("محاكي EPUB", _open_epub_sim_action, self.gold_soft)
+        self._tool_btn_editor = _make_tool_btn("✎  محرر EPUB", _open_epub_editor_action, "#EEF4F0")
+        self._v24_btn = _make_tool_btn("◉  محاكي EPUB", _open_epub_sim_action, self.gold_soft)
         self._tool_btn_w2e = _make_tool_btn(
-            "تحويل وورد إلى EPUB",
+            "⇄  تحويل وورد إلى EPUB",
             lambda: __import__("ui_word_to_epub_widget")._run_word_to_epub_tk(self.root, self._tool_btn_w2e),
             "#EEF4F0",
         )
         self._tool_btn_upd = _make_tool_btn(
-            "التحقق من التحديثات",
+            "↻  التحقق من التحديثات",
             lambda: app_updater.open_updater_dialog(self.root, _ui_txt),
             "#B7D0C3",
         )
@@ -618,13 +623,20 @@ class BookConverterGUI:
         self.root._v69_13_w2e_added = True
         self.root._abs_updater_btn = self._tool_btn_upd
 
-        side_box = tk.Frame(sidebar, bg="#19483A", padx=12, pady=9)
-        side_box.pack(side="bottom", fill="x", padx=12, pady=10)
+        side_box = tk.Frame(
+            sidebar,
+            bg="#13362C",
+            highlightbackground="#245444",
+            highlightthickness=1,
+            padx=10,
+            pady=8,
+        )
+        side_box.pack(side="bottom", fill="x", padx=10, pady=10)
         tk.Label(
             side_box,
             textvariable=self.kpi_pages_main,
-            font=(self.font_ui, 9, "bold"),
-            bg="#19483A",
+            font=(self.font_ui, 8, "bold"),
+            bg="#13362C",
             fg="#FCFBF9",
             anchor="e",
             justify=tk.RIGHT,
@@ -633,11 +645,11 @@ class BookConverterGUI:
             side_box,
             textvariable=self.kpi_pages_sub,
             font=(self.font_ui, 8),
-            bg="#19483A",
-            fg=self.gold_soft,
+            bg="#13362C",
+            fg="#B7D0C3",
             anchor="e",
             justify=tk.RIGHT,
-        ).pack(fill="x", pady=(2, 7))
+        ).pack(fill="x", pady=(1, 6))
         tk.Button(
             side_box,
             text=_ui_txt("إدارة المفتاح والفوترة"),
@@ -660,28 +672,41 @@ class BookConverterGUI:
             bg=self.card_bg,
             highlightbackground=self.card_border,
             highlightthickness=1,
-            height=46,
+            height=50,
         )
         self._top_strip_ref = top_strip
-        top_strip.pack(fill="x", padx=20, pady=(14, 6))
+        top_strip.pack(fill="x", padx=22, pady=(14, 8))
         top_strip.pack_propagate(False)
 
         tk.Label(
             top_strip,
-            textvariable=self.kpi_tokens_main,
-            font=(self.font_ui, 9, "bold"),
+            textvariable=self.header_page_title_var,
+            font=(self.font_ui, 11, "bold"),
             bg=self.card_bg,
             fg=self.nav_bg,
             anchor="e",
-        ).pack(side="right", padx=14)
+        ).pack(side="right", padx=16)
+
+        status_pill = tk.Label(
+            top_strip,
+            textvariable=self.kpi_tokens_main,
+            font=(self.font_ui, 8, "bold"),
+            bg=self.tint_mint,
+            fg=self.emerald,
+            padx=12,
+            pady=4,
+        )
+        status_pill._is_badge = True
+        status_pill.pack(side="left", padx=14, pady=9)
+
         tk.Label(
             top_strip,
             textvariable=self.kpi_tokens_sub,
             font=(self.font_ui, 8),
             bg=self.card_bg,
             fg=self.muted,
-            anchor="e",
-        ).pack(side="left", padx=14)
+            anchor="w",
+        ).pack(side="left", padx=(4, 0))
 
         self.page_host = tk.Frame(main_col, bg=self.bg_canvas)
         self.page_host.pack(fill="both", expand=True)
@@ -737,6 +762,8 @@ class BookConverterGUI:
                 btn.config(bg=self.nav_active, fg="#FFFFFF")
             else:
                 btn.config(bg=self.nav_bg, fg="#DCE5E0")
+        if hasattr(self, "_menu_titles") and 0 <= index < len(self._menu_titles):
+            self.header_page_title_var.set(_ui_txt(self._menu_titles[index]))
         self.page_frames[index].pack(fill="both", expand=True)
         ui_modern_theme.on_tab_changed(self, index)
         if index == 4 and hasattr(self, "_refresh_pending_tab"):
@@ -762,12 +789,15 @@ class BookConverterGUI:
             r1,
             textvariable=self.pdf_var,
             justify="right",
-            bg="#FFFFFF",
+            bg="#FCFBF8",
             fg=self.ink,
-            relief="solid",
-            bd=1,
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground="#CFC9BC",
+            highlightcolor=self.gold,
             font=(self.font_ui, 9),
-        ).pack(side="right", fill="x", expand=True, padx=8, ipady=3)
+        ).pack(side="right", fill="x", expand=True, padx=10, ipady=5)
         tk.Button(
             r1,
             text=_ui_txt("استعراض"),
@@ -777,6 +807,7 @@ class BookConverterGUI:
             fg="#FFFFFF",
             relief="flat",
             font=(self.font_ui, 9, "bold"),
+            pady=4,
             cursor="hand2",
         ).pack(side="left")
         tk.Button(
@@ -784,10 +815,11 @@ class BookConverterGUI:
             text=_ui_txt("فتح المجلد"),
             command=self._open_pdf_folder,
             width=10,
-            bg=self.tint_sand,
+            bg="#ECF2EE",
             fg=self.nav_bg,
             relief="flat",
             font=(self.font_ui, 9),
+            pady=4,
             cursor="hand2",
         ).pack(side="left", padx=(6, 0))
 
@@ -806,12 +838,15 @@ class BookConverterGUI:
             r2,
             textvariable=self.out_var,
             justify="right",
-            bg="#FFFFFF",
+            bg="#FCFBF8",
             fg=self.ink,
-            relief="solid",
-            bd=1,
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground="#CFC9BC",
+            highlightcolor=self.gold,
             font=(self.font_ui, 9),
-        ).pack(side="right", fill="x", expand=True, padx=8, ipady=3)
+        ).pack(side="right", fill="x", expand=True, padx=10, ipady=5)
         tk.Button(
             r2,
             text=_ui_txt("اختيار"),
@@ -821,6 +856,7 @@ class BookConverterGUI:
             fg="#FFFFFF",
             relief="flat",
             font=(self.font_ui, 9, "bold"),
+            pady=4,
             cursor="hand2",
         ).pack(side="left")
         tk.Button(
@@ -828,10 +864,11 @@ class BookConverterGUI:
             text=_ui_txt("فتح المجلد"),
             command=self._open_out_folder,
             width=10,
-            bg=self.tint_sand,
+            bg="#ECF2EE",
             fg=self.nav_bg,
             relief="flat",
             font=(self.font_ui, 9),
+            pady=4,
             cursor="hand2",
         ).pack(side="left", padx=(6, 0))
 
@@ -1399,34 +1436,120 @@ class BookConverterGUI:
         ).pack(pady=14)
 
     def _build_billing_page(self, parent: tk.Frame) -> None:
-        f_mode = self._make_card(parent, "محرك المعالجة")
+        """صفحة إعدادات محرك الذكاء الاصطناعي والمفاتيح والفوترة بتصميم عصري مستقل وقابل للتمرير."""
+        self._v26_modern_billing = True
+        self.root._v58_claude_tab_embedded = True
+
+        # حاوية قابلة للتمرير لضمان راحة بصرية تامة دون ازدحام على جميع المقاسات
+        wrap = tk.Frame(parent, bg=self.bg_canvas)
+        wrap.pack(fill="both", expand=True)
+        canvas = tk.Canvas(wrap, bg=self.bg_canvas, highlightthickness=0, bd=0)
+        sb = ttk.Scrollbar(wrap, orient="vertical", command=canvas.yview)
+        inner = tk.Frame(canvas, bg=self.bg_canvas)
+        win_id = canvas.create_window((0, 0), window=inner, anchor="nw")
+        canvas.configure(yscrollcommand=sb.set)
+        inner.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(win_id, width=e.width))
+        sb.pack(side="left", fill="y", pady=6)
+        canvas.pack(side="right", fill="both", expand=True)
+
+        def _on_wheel(ev):
+            if canvas.winfo_exists():
+                canvas.yview_scroll(int(-1 * (ev.delta / 120)), "units")
+        canvas.bind("<Enter>", lambda _e: canvas.bind_all("<MouseWheel>", _on_wheel))
+        canvas.bind("<Leave>", lambda _e: canvas.unbind_all("<MouseWheel>"))
+
+        # تحميل إعدادات المزوّد والنماذج
+        try:
+            import ai_provider_dialog as _apd
+            _ai_cfg = _apd.load_ai_settings()
+        except Exception:
+            _apd = None
+            _ai_cfg = {}
+        try:
+            import ai_models as _am_ui
+            _g_models = list(_am_ui.GEMINI_MODELS)
+            _c_models = list(_am_ui.CLAUDE_MODELS)
+            _mprefs = _am_ui.load_model_preferences()
+        except Exception:
+            _g_models = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]
+            _c_models = ["claude-3-5-haiku-latest", "claude-sonnet-4-20250514", "claude-3-5-sonnet-latest"]
+            _mprefs = {"claude_model": "claude-3-5-haiku-latest"}
+
+        cur_prov = str(_ai_cfg.get("ai_provider", "gemini")).lower()
+        if cur_prov not in ("gemini", "claude"):
+            cur_prov = "gemini"
+        self.active_provider_var = tk.StringVar(value=cur_prov)
+        self.claude_key_var = tk.StringVar(value=str(_ai_cfg.get("claude_api_key", "")))
+        self.claude_model_var = tk.StringVar(value=_mprefs.get("claude_model", "claude-3-5-haiku-latest"))
+
+        def _on_provider_switch():
+            chosen = self.active_provider_var.get()
+            if _apd is not None:
+                try:
+                    _apd.save_ai_settings({"ai_provider": chosen})
+                except Exception:
+                    pass
+
+        # ── البطاقة 1: اختيار المحرك النشط ودقة المعالجة ──
+        f_mode = self._make_card(inner, "محرك المعالجة والاختيار السريع")
         r_eng = tk.Frame(f_mode, bg=self.card_bg)
         r_eng.pack(fill="x", pady=2)
         tk.Label(
             r_eng,
-            text=_ui_txt("محرك التفريغ: الذكاء الاصطناعي السحابي (BYOK)"),
-            font=(self.font_ui, 9, "bold"),
-            bg=self.card_bg,
-            fg=self.nav_bg,
-        ).pack(side="right", padx=(0, 4))
-        tk.Label(
-            r_eng,
-            text=_ui_txt("السرعة المستخدمة: (1) — صفحة بصفحة لأعلى دقة"),
-            font=(self.font_ui, 9, "bold"),
-            bg=self.card_bg,
-            fg=self.muted,
-        ).pack(side="left", padx=(4, 0))
-
-        f_api = self._make_card(parent, "مفتاح الاتصال السحابي (Google Gemini)")
-        r_key = tk.Frame(f_api, bg=self.card_bg)
-        r_key.pack(fill="x", pady=4)
-        tk.Label(
-            r_key,
-            text=_ui_txt("مفتاح الاتصال السحابي:"),
+            text=_ui_txt("المحرك النشط:"),
             font=(self.font_ui, 9, "bold"),
             bg=self.card_bg,
             fg=self.ink,
-            width=19,
+        ).pack(side="right", padx=(0, 10))
+        tk.Radiobutton(
+            r_eng,
+            text="Google Gemini",
+            variable=self.active_provider_var,
+            value="gemini",
+            command=_on_provider_switch,
+            bg=self.card_bg,
+            activebackground=self.card_bg,
+            fg=self.emerald,
+            font=(self.font_ui, 9, "bold"),
+            cursor="hand2",
+        ).pack(side="right", padx=(0, 12))
+        tk.Radiobutton(
+            r_eng,
+            text="Anthropic Claude",
+            variable=self.active_provider_var,
+            value="claude",
+            command=_on_provider_switch,
+            bg=self.card_bg,
+            activebackground=self.card_bg,
+            fg="#B5622B",
+            font=(self.font_ui, 9, "bold"),
+            cursor="hand2",
+        ).pack(side="right", padx=(0, 8))
+
+        prec_badge = tk.Label(
+            r_eng,
+            text=_ui_txt("دقة المعالجة: صفحة بصفحة (1) — أعلى استقرار"),
+            font=(self.font_ui, 8, "bold"),
+            bg=self.tint_mint,
+            fg=self.emerald,
+            padx=10,
+            pady=3,
+        )
+        prec_badge._is_badge = True
+        prec_badge.pack(side="left")
+
+        # ── البطاقة 2: Google Gemini — المفتاح + النموذج + روابط المفاتيح والفوترة تحت المفتاح مباشرة ──
+        f_api = self._make_card(inner, "Google Gemini — المفتاح والنموذج والفوترة")
+        r_key = tk.Frame(f_api, bg=self.card_bg)
+        r_key.pack(fill="x", pady=(2, 8))
+        tk.Label(
+            r_key,
+            text=_ui_txt("مفتاح Gemini API:"),
+            font=(self.font_ui, 9, "bold"),
+            bg=self.card_bg,
+            fg=self.ink,
+            width=18,
             anchor="e",
         ).pack(side="right")
         self.api_entry = tk.Entry(
@@ -1434,49 +1557,84 @@ class BookConverterGUI:
             textvariable=self.api_key_var,
             show="*",
             justify="left",
-            relief="solid",
-            bd=1,
+            bg="#FCFBF8",
+            fg=self.ink,
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground="#CFC9BC",
+            highlightcolor=self.gold,
+            font=("Consolas", 10),
         )
-        self.api_entry.pack(side="right", fill="x", expand=True, padx=8, ipady=3)
+        self.api_entry.pack(side="right", fill="x", expand=True, padx=10, ipady=5)
         tk.Button(
             r_key,
             text=_ui_txt("حفظ الكل"),
             command=self._save_all_settings,
             bg=self.nav_bg,
             fg="#FFFFFF",
+            activebackground=self.emerald,
+            activeforeground="#FFFFFF",
             relief="flat",
             font=(self.font_ui, 9, "bold"),
-            width=10,
+            padx=14,
+            pady=5,
             cursor="hand2",
         ).pack(side="left")
         self.toggle_key_btn = tk.Button(
             r_key,
             text=_ui_txt("إظهار"),
             command=self._toggle_show_key,
-            width=7,
-            bg=self.tint_sand,
+            bg="#ECF2EE",
             fg=self.nav_bg,
             relief="flat",
             font=(self.font_ui, 9),
+            padx=10,
+            pady=5,
             cursor="hand2",
         )
         self.toggle_key_btn.pack(side="left", padx=(6, 0))
 
-        # اختيار نموذج Gemini المركزي + زر اختبار الاتصال (V2.6.0)
-        try:
-            import ai_models as _am_ui
-            _g_models = list(_am_ui.GEMINI_MODELS)
-        except Exception:
-            _g_models = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"]
+        # صف روابط المفاتيح والفوترة الخاص بـ Gemini مباشرةً تحت حقل إضافة الـ API Key
+        r_glinks = tk.Frame(f_api, bg=self.card_bg)
+        r_glinks.pack(fill="x", pady=(0, 8))
+        tk.Button(
+            r_glinks,
+            text=_ui_txt("فتح صفحة المفاتيح والفوترة (Google AI Studio)"),
+            command=lambda: webbrowser.open("https://aistudio.google.com/api-keys"),
+            bg=self.gold,
+            fg="#FFFFFF",
+            activebackground=self.gold_hover,
+            activeforeground="#FFFFFF",
+            relief="flat",
+            font=(self.font_ui, 9, "bold"),
+            padx=14,
+            pady=6,
+            cursor="hand2",
+        ).pack(side="right", padx=(0, 0))
+        tk.Button(
+            r_glinks,
+            text=_ui_txt("دليل رصيد 10$ الشهري (بالصور)"),
+            command=lambda: _v16_open_pro_credits_guide(self),
+            bg="#ECF2EE",
+            fg=self.nav_bg,
+            activebackground="#DCE7E0",
+            relief="flat",
+            font=(self.font_ui, 9, "bold"),
+            padx=12,
+            pady=6,
+            cursor="hand2",
+        ).pack(side="right", padx=(0, 8))
+
         r_mdl = tk.Frame(f_api, bg=self.card_bg)
-        r_mdl.pack(fill="x", pady=(6, 2))
+        r_mdl.pack(fill="x", pady=(2, 0))
         tk.Label(
             r_mdl,
             text=_ui_txt("نموذج Gemini النشط:"),
             font=(self.font_ui, 9, "bold"),
             bg=self.card_bg,
             fg=self.ink,
-            width=19,
+            width=18,
             anchor="e",
         ).pack(side="right")
         ttk.Combobox(
@@ -1485,19 +1643,205 @@ class BookConverterGUI:
             values=_g_models,
             state="readonly",
             width=26,
-        ).pack(side="right", padx=8)
+        ).pack(side="right", padx=10)
         tk.Button(
             r_mdl,
             text=_ui_txt("اختبار الاتصال"),
             command=self._test_gemini_connection,
             bg=self.tint_mint,
+            fg=self.emerald,
+            relief="flat",
+            font=(self.font_ui, 9, "bold"),
+            padx=14,
+            pady=5,
+            cursor="hand2",
+        ).pack(side="left")
+
+        # ── البطاقة 3: Anthropic Claude — بطاقة مستقلة نظيفة بنفس الأناقة ──
+        f_claude = self._make_card(inner, "Anthropic Claude — المفتاح والنموذج والفوترة")
+        r_ckey = tk.Frame(f_claude, bg=self.card_bg)
+        r_ckey.pack(fill="x", pady=(2, 8))
+        tk.Label(
+            r_ckey,
+            text=_ui_txt("مفتاح Claude API:"),
+            font=(self.font_ui, 9, "bold"),
+            bg=self.card_bg,
+            fg=self.ink,
+            width=18,
+            anchor="e",
+        ).pack(side="right")
+        claude_ent = tk.Entry(
+            r_ckey,
+            textvariable=self.claude_key_var,
+            show="*",
+            justify="left",
+            bg="#FCFBF8",
+            fg=self.ink,
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground="#CFC9BC",
+            highlightcolor=self.gold,
+            font=("Consolas", 10),
+        )
+        claude_ent.pack(side="right", fill="x", expand=True, padx=10, ipady=5)
+
+        c_vis = {"on": False}
+        def _toggle_claude_key():
+            c_vis["on"] = not c_vis["on"]
+            claude_ent.configure(show="" if c_vis["on"] else "*")
+            c_show_btn.configure(text=_ui_txt("إخفاء" if c_vis["on"] else "إظهار"))
+
+        def _save_claude_all():
+            ck = self.claude_key_var.get().strip()
+            cm = self.claude_model_var.get().strip()
+            chosen = self.active_provider_var.get()
+            if _apd is not None:
+                _apd.save_ai_settings({"ai_provider": chosen, "claude_api_key": ck, "claude_model": cm})
+            if ck:
+                os.environ["ANTHROPIC_API_KEY"] = ck
+            messagebox.showinfo("تم الحفظ", _ui_txt(f"تم حفظ إعدادات Claude ({cm}) بنجاح."), parent=self.root)
+
+        def _test_claude_conn():
+            ck = self.claude_key_var.get().strip()
+            cm = self.claude_model_var.get().strip()
+            if not ck:
+                messagebox.showwarning("تنبيه", _ui_txt("يرجى إدخال مفتاح Claude API أولاً."), parent=self.root)
+                return
+            def _t():
+                try:
+                    import ai_models as _am_c
+                    res = _am_c.test_provider_connection(ck, provider="claude", model=cm)
+                except Exception as ex:
+                    res = {"ok": False, "error": str(ex)}
+                def _done():
+                    if res.get("ok"):
+                        messagebox.showinfo("نجاح الاتصال", _ui_txt(f"تم الاتصال بنجاح بمحرك Claude ({res.get('model', cm)})."), parent=self.root)
+                    else:
+                        messagebox.showerror("فشل الاتصال", _ui_txt(f"تعذّر الاتصال بـ Claude:\n{res.get('error', '')}"), parent=self.root)
+                self.root.after(0, _done)
+            threading.Thread(target=_t, daemon=True).start()
+
+        tk.Button(
+            r_ckey,
+            text=_ui_txt("حفظ Claude"),
+            command=_save_claude_all,
+            bg=self.nav_bg,
+            fg="#FFFFFF",
+            activebackground=self.emerald,
+            activeforeground="#FFFFFF",
+            relief="flat",
+            font=(self.font_ui, 9, "bold"),
+            padx=14,
+            pady=5,
+            cursor="hand2",
+        ).pack(side="left")
+        c_show_btn = tk.Button(
+            r_ckey,
+            text=_ui_txt("إظهار"),
+            command=_toggle_claude_key,
+            bg="#ECF2EE",
             fg=self.nav_bg,
+            relief="flat",
+            font=(self.font_ui, 9),
+            padx=10,
+            pady=5,
+            cursor="hand2",
+        )
+        c_show_btn.pack(side="left", padx=(6, 0))
+
+        # صف روابط مفاتيح وفوترة Claude تحت حقل المفتاح مباشرة
+        r_clinks = tk.Frame(f_claude, bg=self.card_bg)
+        r_clinks.pack(fill="x", pady=(0, 8))
+        tk.Button(
+            r_clinks,
+            text=_ui_txt("فتح صفحة مفاتيح Claude"),
+            command=lambda: webbrowser.open("https://console.anthropic.com/settings/keys"),
+            bg="#B5622B",
+            fg="#FFFFFF",
+            activebackground="#9A5020",
+            activeforeground="#FFFFFF",
+            relief="flat",
+            font=(self.font_ui, 9, "bold"),
+            padx=14,
+            pady=6,
+            cursor="hand2",
+        ).pack(side="right")
+        tk.Button(
+            r_clinks,
+            text=_ui_txt("صفحة الفوترة والرصيد (Claude Billing)"),
+            command=lambda: webbrowser.open("https://console.anthropic.com/settings/billing"),
+            bg="#6C5B4E",
+            fg="#FFFFFF",
+            activebackground="#594A3F",
+            activeforeground="#FFFFFF",
             relief="flat",
             font=(self.font_ui, 9, "bold"),
             padx=12,
-            pady=3,
+            pady=6,
+            cursor="hand2",
+        ).pack(side="right", padx=(0, 8))
+
+        r_cmdl = tk.Frame(f_claude, bg=self.card_bg)
+        r_cmdl.pack(fill="x", pady=(2, 0))
+        tk.Label(
+            r_cmdl,
+            text=_ui_txt("نموذج Claude النشط:"),
+            font=(self.font_ui, 9, "bold"),
+            bg=self.card_bg,
+            fg=self.ink,
+            width=18,
+            anchor="e",
+        ).pack(side="right")
+        ttk.Combobox(
+            r_cmdl,
+            textvariable=self.claude_model_var,
+            values=_c_models,
+            state="readonly",
+            width=26,
+        ).pack(side="right", padx=10)
+        tk.Button(
+            r_cmdl,
+            text=_ui_txt("اختبار اتصال Claude"),
+            command=_test_claude_conn,
+            bg=self.tint_mint,
+            fg=self.emerald,
+            relief="flat",
+            font=(self.font_ui, 9, "bold"),
+            padx=14,
+            pady=5,
             cursor="hand2",
         ).pack(side="left")
+
+        # ── البطاقة 4: خطوات التفعيل السريعة ──
+        f_help = self._make_card(inner, "طريقة الحصول على المفتاح وتفعيل الفوترة", pady=7)
+        for num, step_txt in (
+            ("1", "يعمل البرنامج مباشرة بمفتاحك الشخصي من Google AI Studio أو Anthropic دون وسطاء أو أكواد شحن."),
+            ("2", "للاستخدام المجاني: أنشئ مفتاحاً من الزر أعلاه والصقه في خانة المفتاح ثم اضغط «حفظ الكل»."),
+            ("3", "لرفع الحد اليومي: اربط بطاقتك في صفحة الفوترة للدفع حسب الاستهلاك الفعلي فقط."),
+            ("4", "يمكنك فحص جاهزية المفتاح والنموذج في أي وقت عبر زر «اختبار الاتصال»."),
+        ):
+            row_h = tk.Frame(f_help, bg=self.card_bg)
+            row_h.pack(fill="x", pady=3)
+            b_lbl = tk.Label(
+                row_h,
+                text=num,
+                bg=self.gold,
+                fg="#FFFFFF",
+                font=(self.font_ui, 8, "bold"),
+                width=3,
+                pady=2,
+            )
+            b_lbl.pack(side="right", padx=(0, 8))
+            tk.Label(
+                row_h,
+                text=_ui_txt(step_txt),
+                bg=self.card_bg,
+                fg=self.muted,
+                font=(self.font_ui, 9),
+                anchor="e",
+                justify="right",
+            ).pack(side="right", fill="x", expand=True)
 
     def _build_pending_page(self, parent: tk.Frame) -> None:
         ds = pbs.get_daily_status()
@@ -3715,9 +4059,9 @@ def _v10_build_clean_guide_page(gui, parent: tk.Frame) -> None:
 
 def _v10_polish_estimate_and_sidebar(gui) -> None:
     """تحديث زر الشريط الجانبي وتسمية التبويب وفصل شريط تقدير التوكنز والتكلفة بشكل نظيف."""
-    # 1) تحديث اسم تبويب الإعدادات في القائمة الجانبية
+    # 1) تحديث اسم تبويب الإعدادات في القائمة الجانبية مع الحفاظ على الأيقونة
     if hasattr(gui, "nav_buttons") and len(gui.nav_buttons) > 2:
-        gui.nav_buttons[2].configure(text=_ui_txt("مفتاح API والإعدادات"))
+        gui.nav_buttons[2].configure(text=_ui_txt("⚙  مفتاح API والإعدادات"))
 
     # 2) تحويل زر «شحن التوكنز والباقات» في الشريط الجانبي إلى زر فتح Google AI Studio
     for w in _v10_walk(gui.root):
@@ -3780,7 +4124,8 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v10_cl
 
     def _v10_build_billing_page(self, parent: tk.Frame) -> None:
         _prev_v10_billing(self, parent)
-        _v10_clean_billing_page(self, parent)
+        if not getattr(self, "_v26_modern_billing", False):
+            _v10_clean_billing_page(self, parent)
 
     def _v10_open_topup_dialog(self, shortage_tokens: int = 0, shortage_pages: int = 0) -> None:
         ans = messagebox.askyesno(
@@ -3958,6 +4303,8 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v11_fi
 
     def _v11_build_billing_page(self, parent: tk.Frame) -> None:
         _prev_v11_billing(self, parent)
+        if getattr(self, "_v26_modern_billing", False):
+            return
         # استبدال بطاقة الإرشاد المختصرة في تبويب الإعدادات ببطاقة مضمونة الظهور
         for ch in list(parent.winfo_children()):
             txt_all = " ".join(_v10_widget_text(w) for w in _v10_walk(ch))
@@ -4177,6 +4524,8 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v12_fi
 
     def _v12_build_billing_page(self, parent: tk.Frame) -> None:
         _prev_v12_billing(self, parent)
+        if getattr(self, "_v26_modern_billing", False):
+            return
 
         # 1) تنظيف النصوص القديمة الخاصة بالنظامين وبوابة الدفع
         for w in list(_v10_walk(parent)):
@@ -4426,55 +4775,8 @@ def _v16_open_pro_credits_guide(gui) -> None:
 
 
 def _v16_inject_guide_links(gui) -> None:
-    """إضافة زر ورابط الدليل المصوّر في الشريط الجانبي وتبويبَي الإعدادات والدليل."""
-    # 1) رابط احترافي أنيق في الشريط الجانبي أسفل زر «إدارة المفتاح والفوترة»
-    for w in list(_v10_walk(gui.root)):
-        if w.winfo_class() == "Button" and "إدارة المفتاح والفوترة" in _v10_widget_text(w):
-            box = w.master
-            if not getattr(box, "_v16_link_added", False):
-                lnk = tk.Label(
-                    box,
-                    text=_ui_txt("دليل رصيد 10$ الشهري (بالصور)"),
-                    bg=box.cget("bg"),
-                    fg="#F2D08A",
-                    font=(gui.font_ui, 8, "bold", "underline"),
-                    cursor="hand2",
-                    pady=4,
-                )
-                lnk.pack(fill="x", pady=(6, 0))
-                lnk.bind("<Button-1>", lambda _e: _v16_open_pro_credits_guide(gui))
-                lnk.bind("<Enter>", lambda _e, lbl=lnk: lbl.configure(fg="#FFFFFF"))
-                lnk.bind("<Leave>", lambda _e, lbl=lnk: lbl.configure(fg="#F2D08A"))
-                box._v16_link_added = True
-                gui._v16_sidebar_link = lnk
-            break
-
-    # 2) زر داخل بطاقة الإرشاد في تبويب «مفتاح API والإعدادات» (تبويب 2)
-    if hasattr(gui, "page_frames") and len(gui.page_frames) > 2:
-        for w in list(_v10_walk(gui.page_frames[2])):
-            if w.winfo_class() == "Button" and "فتح صفحة المفاتيح والفوترة" in _v10_widget_text(w):
-                row = w.master
-                if not getattr(row, "_v16_btn_added", False):
-                    btn = tk.Button(
-                        row,
-                        text=_ui_txt("دليل رصيد 10$ الشهري (بالصور)"),
-                        command=lambda: _v16_open_pro_credits_guide(gui),
-                        bg=gui.nav_bg,
-                        fg="#FFFFFF",
-                        activebackground=gui.nav_active,
-                        activeforeground="#FFFFFF",
-                        relief="flat",
-                        font=(gui.font_ui, 9, "bold"),
-                        padx=14,
-                        pady=6,
-                        cursor="hand2",
-                    )
-                    btn.pack(side="right", padx=(0, 8))
-                    row._v16_btn_added = True
-                    gui._v16_billing_btn = btn
-                break
-
-    # 3) زر داخل بطاقة «وصول سريع» في تبويب «الدليل والإرشادات» (تبويب 3)
+    """إضافة زر الدليل المصوّر في تبويب الدليل فقط (موجود أصلاً داخل بطاقة Gemini العصرية)."""
+    # زر داخل بطاقة «وصول سريع» في تبويب «الدليل والإرشادات» (تبويب 3)
     if hasattr(gui, "page_frames") and len(gui.page_frames) > 3:
         for w in list(_v10_walk(gui.page_frames[3])):
             if w.winfo_class() == "Button" and "فتح صفحة المفاتيح والفوترة" in _v10_widget_text(w):

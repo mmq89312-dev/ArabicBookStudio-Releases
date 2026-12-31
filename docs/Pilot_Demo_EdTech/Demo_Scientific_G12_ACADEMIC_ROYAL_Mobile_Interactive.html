@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5" />
+<title>عينة مذكرة الفيزياء والكيمياء — الصف الثاني عشر العلمي — المذكرة الأكاديمية الرقمية</title>
+<style>
+:root {
+  --primary: #2B3A8C;
+  --accent: #7C3AED;
+  --bg: #F5F6FC;
+  --surface: #ffffff;
+  --text: #16202a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --font-size: 17px;
+}
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: var(--bg); color: var(--text); font-size: var(--font-size);
+  line-height: 1.8; transition: background .2s, color .2s;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; padding: 12px 16px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+}
+.topbar-inner { max-width: 860px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.brand-title { font-weight: 800; font-size: 1.05rem; }
+.controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.ctrl-btn {
+  border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.15);
+  color: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 700; font-size: .85rem;
+}
+.ctrl-btn:hover { background: rgba(255,255,255,.28); }
+.container { max-width: 860px; margin: 0 auto; padding: 18px 16px 64px; position: relative; }
+.hero {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.04);
+}
+.hero h1 { margin: 0 0 8px; font-size: 1.45rem; color: var(--primary); }
+[data-theme="dark"] .hero h1 { color: #93c5fd; }
+.meta-chip {
+  display: inline-block; background: #EDE9FE; color: #4C1D95;
+  padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; margin-left: 6px; margin-top: 4px;
+}
+.toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.search-input {
+  width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: .95rem;
+}
+.filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.f-chip {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 6px 13px; cursor: pointer; font-size: .84rem; font-weight: 700; white-space: nowrap;
+}
+.f-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.edu-h1, .edu-h2, .edu-h3 { color: var(--primary); margin: 22px 0 10px; line-height: 1.4; }
+[data-theme="dark"] .edu-h1, [data-theme="dark"] .edu-h2, [data-theme="dark"] .edu-h3 { color: #93c5fd; }
+.edu-card {
+  background: var(--surface); border: 1px solid var(--border); border-right: 5px solid var(--primary);
+  border-radius: 14px; padding: 15px 17px; margin: 12px 0; box-shadow: 0 2px 10px rgba(0,0,0,.04);
+}
+.card-law { border-right-color: var(--primary); }
+.card-def { border-right-color: var(--accent); }
+.card-explain { border-right-color: #d97706; }
+.card-example { border-right-color: #059669; }
+.card-mcq { border-right-color: #0284c7; }
+.card-tag { font-size: .82rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.pg-tag { font-weight: 600; opacity: .75; }
+.sci-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; padding: 0 3px; font-weight: 600; }
+.sci-math-block, .card-eq {
+  direction: ltr; text-align: center; overflow-x: auto; padding: 12px;
+  margin: 10px 0; border-radius: 10px; background: rgba(100,116,139,.08); font-size: 1.15em;
+}
+math { font-family: 'Cambria Math', 'STIX Two Math', serif; color: currentColor; }
+.mcq-grid { display: grid; gap: 8px; margin-top: 10px; }
+.mcq-opt {
+  text-align: right; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--text); cursor: pointer; font-size: .95rem; transition: .15s;
+}
+.mcq-opt:hover { border-color: var(--primary); }
+.mcq-opt.right { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+.mcq-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+.sol-toggle {
+  margin-top: 10px; border: none; background: var(--primary); color: #fff;
+  padding: 7px 14px; border-radius: 9px; cursor: pointer; font-size: .86rem; font-weight: 700;
+}
+.sol-box {
+  margin-top: 10px; padding: 12px 14px; border-radius: 10px;
+  background: rgba(5,150,105,.09); border: 1px dashed #059669;
+}
+.sol-steps { margin: 0 0 6px; padding-right: 18px; }
+.hidden { display: none !important; }
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 14px 0; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: right; }
+th { background: rgba(100,116,139,.1); }
+.fig-box { text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin: 14px 0; }
+.fig-placeholder { padding: 18px; border-radius: 10px; background: rgba(100,116,139,.08); font-weight: 700; }
+figcaption { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+.watermark {
+  position: fixed; bottom: 10px; left: 14px; font-size: .78rem; opacity: .45;
+  pointer-events: none; z-index: 90; color: var(--muted);
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-title">📘 المذكرة الأكاديمية الرقمية</div>
+    <div class="controls">
+      <button class="ctrl-btn" onclick="zoomFont(-1)">A-</button>
+      <button class="ctrl-btn" onclick="zoomFont(1)">A+</button>
+      <button class="ctrl-btn" onclick="toggleTheme()">🌙 الوضع الليلي</button>
+      <button class="ctrl-btn" onclick="toggleAllSolutions()">👁 كل الحلول</button>
+    </div>
+  </div>
+</header>
+<main class="container">
+  <div class="hero">
+    <h1>عينة مذكرة الفيزياء والكيمياء — الصف الثاني عشر العلمي</h1>
+    <div style="color:var(--muted);font-size:.9rem;margin-bottom:8px;">نسخة تفاعلية متجاوبة للمذكرات العلمية وبنوك الأسئلة</div>
+    <div><span class="meta-chip">الفيزياء والكيمياء (نموذج تجريبي B2B)</span><span class="meta-chip">الصف الثاني عشر العلمي</span><span class="meta-chip">وزارة التربية — دولة الكويت</span></div>
+  </div>
+  <div class="toolbar">
+    <input id="searchBox" class="search-input" type="search" placeholder="ابحث داخل المذكرة (قانون، تعريف، علل، معادلة...)" oninput="applyFilters()" />
+    <div class="filters">
+      <button class="f-chip active" data-filter="all" onclick="setFilter(this)">الكل</button>
+      <button class="f-chip" data-filter="law" onclick="setFilter(this)">⚖️ القوانين</button>
+      <button class="f-chip" data-filter="definition" onclick="setFilter(this)">📌 التعاريف</button>
+      <button class="f-chip" data-filter="explain" onclick="setFilter(this)">💡 علّل</button>
+      <button class="f-chip" data-filter="worked_example" onclick="setFilter(this)">🧮 المسائل</button>
+      <button class="f-chip" data-filter="mcq" onclick="setFilter(this)">✅ الاختبارات</button>
+      <button class="f-chip" data-filter="table" onclick="setFilter(this)">📊 المقارنات</button>
+    </div>
+  </div>
+  <div id="contentRoot">
+    <h1 class="edu-h1" data-kind="heading">الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية</h1><h2 class="edu-h2" data-kind="heading">الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</h2><section class="edu-block edu-card card-def" data-kind="definition"><div class="card-tag">📌 تعريف علمي <span class="pg-tag">ص 1</span></div><div class="card-body">تعريف التدفق المغناطيسي (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Φ</mi></mrow></math></span>): هو عدد خطوط المجال المغناطيسي التي تخترق سطحاً ما بشكل عمودي، ويُقاس بوحدة الويبر (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mtext>Wb</mtext></mrow></math></span>).</div></section><section class="edu-block edu-card card-law" data-kind="law"><div class="card-tag">⚖️ قانون / قاعدة <span class="pg-tag">ص 1</span></div><div class="card-body">قانون فاراداي: تتناسب القوة الدافعة الكهربائية التأثيرية (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">ε</mi></mrow></math></span>) طردياً مع المعدل الزمني للتغير في التدفق المغناطيسي، وتُعطى بالعلاقة: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mi>N</mi><mo>·</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></math></div></div></section><section class="edu-block edu-card card-explain" data-kind="explain"><div class="card-tag">💡 علّل / فسّر <span class="pg-tag">ص 1</span></div><div class="card-body">علل: وجود الإشارة السالبة في قانون فاراداي للحث الكهرومغناطيسي؟</div><button type="button" class="sol-toggle" onclick="toggleSol(this)">👁 إظهار الحل النموذجي</button><div class="sol-box hidden"><div class="sol-final"><strong>الإجابة النموذجية:</strong> تدل الإشارة السالبة (وفق قانون لنز) على أن اتجاه التيار التأثيري المتولد يعاكس دائماً التغير في التدفق المغناطيسي المسبب له.</div></div></section><section class="edu-block edu-card card-example" data-kind="worked_example"><div class="card-tag">🧮 مسألة محلولة <span class="pg-tag">ص 1</span></div><div class="card-body">مثال محلول: ملف عدد لفاته <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow></math></span> لفة، تغيّر التدفق المغناطيسي خلاله من <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mn>0.02</mn><mtext> Wb</mtext></mrow></math></span> إلى <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mn>0.08</mn><mtext> Wb</mtext></mrow></math></span> خلال زمن <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0.3</mn><mtext> s</mtext></mrow></math></span>. احسب القوة الدافعة الكهربائية التأثيرية المتولدة.</div><button type="button" class="sol-toggle" onclick="toggleSol(this)">👁 إظهار الحل النموذجي</button><div class="sol-box hidden"><ul class="sol-steps"><li>المعطيات: <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow></math></span>، <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi><mo>=</mo><mn>0.08</mn><mo>-</mo><mn>0.02</mn><mo>=</mo><mn>0.06</mn><mtext> Wb</mtext></mrow></math></span>، <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0.3</mn><mtext> s</mtext></mrow></math></span></li><li>القانون: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mi>N</mi><mo>·</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></math></div></li><li>التعويض: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mn>200</mn><mo>·</mo><mfrac><mrow><mn>0.06</mn></mrow><mrow><mn>0.3</mn></mrow></mfrac><mo>=</mo><mo>-</mo><mn>40</mn><mtext> V</mtext></mrow></math></div></li></ul><div class="sol-final"><strong>الإجابة النموذجية:</strong> <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mn>40</mn><mtext> V</mtext></mrow></math></span> (ومقدارها <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mn>40</mn><mtext> V</mtext></mrow></math></span>).</div></div></section><h1 class="edu-h1" data-kind="heading">الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي</h1><h2 class="edu-h2" data-kind="heading">الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني</h2><section class="edu-block edu-card card-law" data-kind="law"><div class="card-tag">⚖️ قانون / قاعدة <span class="pg-tag">ص 2</span></div><div class="card-body">قانون حساب الأس الهيدروجيني: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mtext>pH</mtext><mo>=</mo><mo>-</mo><mi mathvariant="normal">log</mi><mo>[</mo><msub><mrow><mtext>H</mtext></mrow><mrow><mn>3</mn></mrow></msub><msup><mrow><mtext>O</mtext></mrow><mrow><mo>+</mo></mrow></msup><mo>]</mo></mrow></math></div> وتفاعل التعادل القياسي: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>S</mi><msub><mrow><mi>O</mi></mrow><mrow><mn>4</mn></mrow></msub><mo>+</mo><mn>2</mn><mi>N</mi><mi>a</mi><mi>O</mi><mi>H</mi><mo>→</mo><mi>N</mi><msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>S</mi><msub><mrow><mi>O</mi></mrow><mrow><mn>4</mn></mrow></msub><mo>+</mo><mn>2</mn><msub><mrow><mi>H</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>O</mi></mrow></math></div></div></section><div class="edu-block table-wrap" data-kind="table"><div class="card-tag">📊 جدول مقارنة</div><table><thead><tr><th>وجه المقارنة</th><th>الخلية الجلفانية</th><th>الخلية الإلكتروليتية</th></tr></thead><tbody><tr><td>نوع التفاعل</td><td>تلقائي (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>G</mi><mo>&lt;</mo><mn>0</mn></mrow></math></span>)</td><td>غير تلقائي (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>G</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span>)</td></tr><tr><td>تحول الطاقة</td><td>كيميائية إلى كهربائية</td><td>كهربائية إلى كيميائية</td></tr><tr><td>إشارة الأنود</td><td>سالب (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mo>-</mo></mrow></math></span>)</td><td>موجب (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mo>+</mo></mrow></math></span>)</td></tr></tbody></table></div><section class="edu-block edu-card card-mcq" data-kind="mcq"><div class="card-tag">✅ اختيار من متعدد <span class="pg-tag">ص 2</span></div><div class="card-body">اختر</div><div class="mcq-grid"><button type="button" class="mcq-opt" data-correct="0" onclick="checkMcq(this)">أ) 1</button><button type="button" class="mcq-opt" data-correct="1" onclick="checkMcq(this)">ب) 3</button><button type="button" class="mcq-opt" data-correct="0" onclick="checkMcq(this)">ج) 7</button><button type="button" class="mcq-opt" data-correct="0" onclick="checkMcq(this)">د) 11</button></div><button type="button" class="sol-toggle" onclick="toggleSol(this)">👁 إظهار الحل النموذجي</button><div class="sol-box hidden"><div class="sol-final"><strong>الإجابة النموذجية:</strong> ب) 3</div></div></section><section class="edu-block edu-card card-mcq" data-kind="mcq"><div class="card-tag">✅ اختيار من متعدد <span class="pg-tag">ص 2</span></div><div class="card-body">اختر</div><div class="mcq-grid"><button type="button" class="mcq-opt" data-correct="0" onclick="checkMcq(this)">أ) تسلا (T)</button><button type="button" class="mcq-opt" data-correct="1" onclick="checkMcq(this)">ب) ويبر (Wb)</button><button type="button" class="mcq-opt" data-correct="0" onclick="checkMcq(this)">ج) هنري (H)</button><button type="button" class="mcq-opt" data-correct="0" onclick="checkMcq(this)">د) أمبير (A)</button></div><button type="button" class="sol-toggle" onclick="toggleSol(this)">👁 إظهار الحل النموذجي</button><div class="sol-box hidden"><div class="sol-final"><strong>الإجابة النموذجية:</strong> ب) ويبر (Wb)</div></div></section>
+  </div>
+</main>
+<div class="watermark">نموذج عرض تجريبي — المذكرة الأكاديمية الرقمية</div>
+<script>
+let curSize = 17, activeFilter = 'all', allSolOpen = false;
+function zoomFont(d) {
+  curSize = Math.min(25, Math.max(13, curSize + d * 1.5));
+  document.documentElement.style.setProperty('--font-size', curSize + 'px');
+}
+function toggleTheme() {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+function toggleSol(btn) {
+  const box = btn.nextElementSibling;
+  const hidden = box.classList.toggle('hidden');
+  btn.textContent = hidden ? '👁 إظهار الحل النموذجي' : '🙈 إخفاء الحل';
+}
+function toggleAllSolutions() {
+  allSolOpen = !allSolOpen;
+  document.querySelectorAll('.sol-toggle').forEach(btn => {
+    const box = btn.nextElementSibling;
+    box.classList.toggle('hidden', !allSolOpen);
+    btn.textContent = allSolOpen ? '🙈 إخفاء الحل' : '👁 إظهار الحل النموذجي';
+  });
+}
+function checkMcq(btn) {
+  const ok = btn.getAttribute('data-correct') === '1';
+  btn.classList.remove('right', 'wrong');
+  btn.classList.add(ok ? 'right' : 'wrong');
+}
+function setFilter(chip) {
+  document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  activeFilter = chip.getAttribute('data-filter');
+  applyFilters();
+}
+function applyFilters() {
+  const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+  document.querySelectorAll('#contentRoot .edu-block, #contentRoot .edu-h1, #contentRoot .edu-h2, #contentRoot .edu-h3').forEach(el => {
+    const k = el.getAttribute('data-kind') || '';
+    const matchKind = (activeFilter === 'all') || (k === activeFilter) || (k === 'heading' && !q);
+    const matchText = !q || el.textContent.toLowerCase().includes(q);
+    el.classList.toggle('hidden', !(matchKind && matchText));
+  });
+}
+</script>
+</body>
+</html>

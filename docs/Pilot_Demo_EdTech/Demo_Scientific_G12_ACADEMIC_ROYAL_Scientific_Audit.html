@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>تقرير التدقيق والمطابقة الشامل — المذكرات العلمية — عينة مذكرة الفيزياء والكيمياء — الصف الثاني عشر العلمي</title>
+<style>
+:root {
+  --primary: #2B3A8C;
+  --accent: #7C3AED;
+  --bg: #F4F6F5;
+  --surface: #FFFFFF;
+  --surface-alt: #F9FBFA;
+  --text: #182320;
+  --muted: #5A6B65;
+  --border: #DEE5E1;
+  --font-sz: 15px;
+}
+[data-theme="dark"] {
+  --bg: #0E1519;
+  --surface: #172128;
+  --surface-alt: #1E2A33;
+  --text: #EFF4F7;
+  --muted: #98A9B5;
+  --border: #2C3B46;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: var(--bg); color: var(--text); font-size: var(--font-sz); line-height: 1.75;
+}
+.topbar {
+  background: linear-gradient(135deg, var(--primary) 0%, #1C5442 65%, var(--accent) 100%);
+  color: #fff; padding: 20px 24px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
+}
+.topbar-inner { max-width: 1260px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; }
+.topbar h1 { margin: 0 0 4px; font-size: 1.4rem; }
+.topbar .sub { opacity: .9; font-size: .92rem; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.meta-chip { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.28); padding: 3px 11px; border-radius: 999px; font-size: .82rem; }
+.top-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.ctrl-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.ctrl-btn {
+  background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.35);
+  border-radius: 8px; padding: 5px 11px; cursor: pointer; font-weight: 700; font-size: .83rem; font-family: inherit;
+}
+.ctrl-btn:hover { background: rgba(255,255,255,.28); }
+.pub-badge { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: .88rem; }
+.pub-ok { background: #DCFCE7; color: #14532D; }
+.pub-warn { background: #FEF3C7; color: #92400E; }
+.pub-block { background: #FEE2E2; color: #991B1B; }
+
+.container { max-width: 1260px; margin: 0 auto; padding: 20px 18px 60px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 13px 15px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,.03);
+}
+.kpi .val { font-size: 1.55rem; font-weight: 800; color: var(--primary); }
+[data-theme="dark"] .kpi .val { color: #7DD3FC; }
+.kpi.crit .val { color: #DC2626; }
+.kpi.warn .val { color: #D97706; }
+.kpi.ok .val { color: #16A34A; }
+.kpi .lbl { font-size: .83rem; color: var(--muted); }
+
+.stop-banner {
+  background: #FEF2F2; border: 2px solid #DC2626; color: #7F1D1D;
+  border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; font-size: .95rem;
+}
+.blocked-chips { margin-top: 8px; background: #fff; padding: 7px 11px; border-radius: 8px; border: 1px solid #FCA5A5; direction: ltr; text-align: left; font-size: .86rem; word-break: break-word; }
+
+.guide-strip {
+  background: var(--surface); border: 1px solid var(--border); border-right: 5px solid var(--accent);
+  border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; font-size: .9rem;
+  display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+}
+.prog-wrap { display: flex; align-items: center; gap: 10px; min-width: 240px; }
+.prog-track { flex: 1; height: 9px; background: var(--border); border-radius: 999px; overflow: hidden; }
+.prog-fill { height: 100%; width: 0%; background: #16A34A; transition: width .25s; }
+
+.tabs-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab-btn {
+  flex: 1; min-width: 240px; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-weight: 800; font-size: .96rem;
+  cursor: pointer; font-family: inherit; transition: .15s;
+}
+.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 14px rgba(18,56,45,.2); }
+
+.sticky-tools {
+  position: sticky; top: 0; z-index: 40; background: var(--bg); padding: 10px 0 12px;
+  border-bottom: 1px solid var(--border); margin-bottom: 14px;
+}
+.search-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }
+.search-box {
+  flex: 2; min-width: 260px; padding: 10px 14px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: .95rem; font-family: inherit;
+}
+.jump-sel {
+  flex: 1; min-width: 210px; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: .9rem; font-family: inherit;
+}
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.f-chip {
+  padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: .83rem; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+.f-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.chip-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+.rev-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+  margin-bottom: 15px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,.04);
+  transition: opacity .2s;
+}
+.rev-card.reviewed { opacity: .62; }
+.card-head {
+  padding: 11px 16px; border-right: 6px solid var(--primary);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+[data-theme="dark"] .card-head { background: var(--surface-alt) !important; }
+.head-right { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.sev-pill { color: #fff; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; }
+.cat-pill { background: rgba(0,0,0,.07); padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+[data-theme="dark"] .cat-pill { background: rgba(255,255,255,.1); }
+.iss-title { font-size: .98rem; }
+.done-toggle {
+  display: inline-flex; align-items: center; gap: 6px; font-size: .84rem; font-weight: 700;
+  cursor: pointer; background: var(--surface); padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border);
+}
+
+.loc-strip {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 16px;
+  background: var(--surface-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.loc-pill { font-size: .83rem; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); }
+.loc-orig { border-color: #93C5FD; }
+.loc-word { border-color: #86EFAC; }
+.loc-sec { border-color: #FCD34D; }
+.loc-actions { margin-right: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.act-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 8px; padding: 5px 11px; font-size: .82rem; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.act-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.act-btn:hover { filter: brightness(1.06); }
+
+.iss-body { padding: 14px 16px; }
+.iss-msg { font-weight: 600; margin-bottom: 6px; }
+.hint-line { font-size: .88rem; color: var(--muted); background: var(--surface-alt); padding: 7px 11px; border-radius: 8px; margin-bottom: 12px; }
+
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cmp-grid.has-img { grid-template-columns: 260px 1fr 1fr; }
+.cmp-grid.two-img { grid-template-columns: 320px 1fr; }
+@media (max-width: 900px) {
+  .cmp-grid, .cmp-grid.has-img, .cmp-grid.two-img { grid-template-columns: 1fr; }
+}
+.col-lbl { font-size: .82rem; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
+.txt-box {
+  background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px;
+  padding: 11px 13px; white-space: normal; word-break: break-word; max-height: 360px; overflow-y: auto;
+}
+.dst-box { border-right: 3px solid var(--primary); }
+.fn-strip {
+  margin-top: 8px; padding: 9px 12px; border-radius: 9px;
+  background: rgba(200,155,60,.1); border: 1px dashed var(--accent); font-size: .88rem;
+}
+.thumb-img {
+  width: 100%; max-height: 320px; object-fit: contain; border-radius: 10px;
+  border: 1px solid var(--border); background: #fff; cursor: zoom-in;
+}
+.page-thumb { max-height: 410px; }
+.sci-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; padding: 0 3px; }
+.sci-math-block { direction: ltr; text-align: center; padding: 8px; margin: 6px 0; background: rgba(100,116,139,.08); border-radius: 8px; overflow-x: auto; }
+math { font-family: 'Cambria Math', 'STIX Two Math', serif; color: currentColor; }
+
+.empty-state {
+  background: var(--surface); border: 1px dashed var(--border); border-radius: 14px;
+  padding: 28px; text-align: center; color: var(--muted); font-size: 1rem;
+}
+.discourse-box { margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+.discourse-box summary { cursor: pointer; font-weight: 800; color: var(--primary); }
+.discourse-box pre { background: #182026; color: #E2E8F0; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: .84rem; }
+.hidden { display: none !important; }
+
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: #111827; color: #fff; padding: 10px 20px; border-radius: 999px;
+  font-size: .88rem; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  z-index: 200; opacity: 0; pointer-events: none; transition: opacity .22s;
+}
+.toast.show { opacity: 1; }
+
+.lightbox {
+  position: fixed; inset: 0; background: rgba(0,0,0,.86); z-index: 300;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+}
+.lightbox img { max-width: 95vw; max-height: 85vh; border-radius: 10px; background: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.lightbox-cap { color: #fff; margin-top: 10px; font-weight: 700; }
+.lightbox-close {
+  position: fixed; top: 18px; left: 22px; background: #fff; color: #111; border: none;
+  border-radius: 999px; padding: 8px 16px; font-weight: 800; cursor: pointer;
+}
+@media print {
+  .sticky-tools, .top-controls .ctrl-row, .loc-actions, .done-toggle { display: none !important; }
+  .rev-card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>تقرير التدقيق والمطابقة الشامل — المذكرات العلمية</h1>
+      <div class="sub">عينة مذكرة الفيزياء والكيمياء — الصف الثاني عشر العلمي — تحقق كامل للمعادلات والوحدات وبنك الأسئلة مع مطابقة صفحات الأصل وملف Word</div>
+      <div class="meta-row">
+        <span class="meta-chip">📝 ملف Word المطابق: <b>Demo_Scientific_G12_ACADEMIC_ROYAL_Editable_OMML.docx</b></span>
+        <span class="meta-chip">🕒 تاريخ التقرير: 2026-12-31  12:21</span>
+        <span class="meta-chip">المذكرة الأكاديمية الرقمية</span><span class="meta-chip">الفيزياء والكيمياء (نموذج تجريبي B2B)</span><span class="meta-chip">الصف الثاني عشر العلمي</span><span class="meta-chip">معادلات محقّقة: 17</span>
+      </div>
+    </div>
+    <div class="top-controls">
+      <span class="pub-badge pub-ok">✅ سليم وجاهز للنشر بنسبة 100%</span>
+      <div class="ctrl-row">
+        <button class="ctrl-btn" onclick="zoomFont(-1)">A-</button>
+        <button class="ctrl-btn" onclick="zoomFont(1)">A+</button>
+        <button class="ctrl-btn" onclick="toggleTheme()">🌙 ليلي/نهاري</button>
+        <button class="ctrl-btn" onclick="window.print()">🖨 طباعة / PDF</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="kpi-grid">
+    <div class="kpi ok"><div class="val">100%</div><div class="lbl">نسبة السلامة والجودة</div></div>
+    <div class="kpi"><div class="val">12</div><div class="lbl">صفحات / مقاطع مطابقة</div></div>
+    <div class="kpi crit"><div class="val">0</div><div class="lbl">ملاحظات حرجة</div></div>
+    <div class="kpi warn"><div class="val">0</div><div class="lbl">تنبيهات تحتاج تحقق</div></div>
+    <div class="kpi"><div class="val">0</div><div class="lbl">تعديلات مرجعية</div></div>
+    <div class="kpi ok"><div class="val">12</div><div class="lbl">صفحات سليمة 100%</div></div>
+  </section>
+
+  
+
+  <div class="guide-strip">
+    <div>
+      <strong>🧭 كيف تراجع دون فتح الكتاب الأصلي؟</strong>
+      كل بطاقة تعرض <b>رقم صفحة الأصل</b> و<b>موضعها الدقيق في Word</b>؛ اضغط <b>«🔍 نسخ للبحث في Word»</b> ثم الصقها في <code>Ctrl+F</code> داخل Word للوصول الفوري.
+    </div>
+    <div class="prog-wrap">
+      <span id="progText" style="font-weight:800;font-size:.86rem;">تقدّم المراجعة: 0%</span>
+      <div class="prog-track"><div id="progFill" class="prog-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <button type="button" class="tab-btn " id="tabBtnIssues" onclick="switchTab('issues')">
+      📋 الملاحظات والتعديلات للمراجعة السريعة (0)
+    </button>
+    <button type="button" class="tab-btn active" id="tabBtnAlign" onclick="switchTab('alignment')">
+      📑 فهرس مطابقة الصفحات الشامل — الأصل ⇄ Word (12)
+    </button>
+  </div>
+
+  <div class="sticky-tools">
+    <div class="search-row">
+      <input id="searchInput" class="search-box" type="search" placeholder="ابحث برقم صفحة الأصل، أو رقم فقرة Word، أو اسم الفصل، أو أي كلمة من النص..." oninput="applyFilters()" />
+      <select id="pageJump" class="jump-sel" onchange="jumpToPage(this.value)">
+        <option value="">الانتقال السريع إلى صفحة الأصل...</option><option value="align-p-1-1">صفحة الأصل 1 (فقرة Word #1) — الوحدة الأولى: الحث الكهرومغ</option><option value="align-p-2-7">صفحة الأصل 2 (فقرة Word #7) — الوحدة الثانية: الكيمياء الك</option>
+      </select>
+    </div>
+    <div class="chip-row" id="filterRow">
+      <button type="button" class="f-chip active" data-fsev="all" onclick="setSevFilter(this)">الكل</button>
+      <button type="button" class="f-chip" data-fsev="critical" onclick="setSevFilter(this)">🔴 حرج (0)</button>
+      <button type="button" class="f-chip" data-fsev="warning" onclick="setSevFilter(this)">🟠 تنبيه (0)</button>
+      <button type="button" class="f-chip" data-fsev="info" onclick="setSevFilter(this)">🔵 تعديل (0)</button>
+      <button type="button" class="f-chip" data-fsev="ok" onclick="setSevFilter(this)">🟢 سليم (12)</button>
+      <button type="button" class="f-chip" data-fsev="unreviewed" onclick="setSevFilter(this)">⏳ لم يُراجع بعد</button>
+      <span class="chip-sep"></span>
+      <button type="button" class="f-chip active" data-fcat="all" onclick="setCatFilter(this)">كل التصنيفات</button>
+      <button type="button" class="f-chip" data-fcat="footnotes" onclick="setCatFilter(this)">الهوامش والحواشي</button>
+      <button type="button" class="f-chip" data-fcat="math" onclick="setCatFilter(this)">المعادلات والأسئلة</button>
+      <button type="button" class="f-chip" data-fcat="translation" onclick="setCatFilter(this)">الترجمة</button>
+      <button type="button" class="f-chip" data-fcat="text" onclick="setCatFilter(this)">التدقيق والرقمنة</button>
+      <button type="button" class="f-chip" data-fcat="images" onclick="setCatFilter(this)">الصور</button>
+    </div>
+  </div>
+
+  <section id="panelIssues" class="hidden">
+    <div class="empty-state">🎉 <strong>لا توجد أي أخطاء أو ملاحظات معلّقة!</strong><br/>يمكنك استعراض <b>«فهرس مطابقة الصفحات الشامل (الأصل ↔ Word)»</b> من التبويب الثاني للاطمئنان على كل صفحة دون الحاجة لفتح الملف الأصلي.</div>
+  </section>
+
+  <section id="panelAlign" class="">
+    
+        <article class="rev-card align-card" id="align-p-1-1" data-tab="alignment" data-id="AL_1" data-sev="ok" data-cat="all" data-search="1 فقرة word #1 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية عنوان وحدة / درس الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">عنوان وحدة / درس</span>
+              <strong class="iss-title">صفحة الأصل 1 ⇄ فقرة Word #1</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_1" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>1</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #1</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #1)</div><div class="txt-box dst-box" dir="auto">الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-1-2" data-tab="alignment" data-id="AL_2" data-sev="ok" data-cat="all" data-search="1 فقرة word #2 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي عنوان وحدة / درس الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">عنوان وحدة / درس</span>
+              <strong class="iss-title">صفحة الأصل 1 ⇄ فقرة Word #2</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_2" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>1</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #2</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #2)</div><div class="txt-box dst-box" dir="auto">الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-1-3" data-tab="alignment" data-id="AL_3" data-sev="ok" data-cat="all" data-search="1 فقرة word #3 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي تعريف علمي تعريف التدفق المغناطيسي ($\phi$): هو عدد خطوط المجال المغناطيسي التي تخترق سطحاً ما بشكل عمودي، ويُقاس بوحدة الويبر ($\text{wb}$). تعريف التدفق المغناطيسي ($\phi$): هو عدد خطوط المجال المغناطيسي التي تخترق سطحاً ما بشكل عمودي، ويُقاس بوحدة الويبر ($\text{wb}$). ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">تعريف علمي</span>
+              <strong class="iss-title">صفحة الأصل 1 ⇄ فقرة Word #3</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_3" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>1</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #3</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="تعريف التدفق المغناطيسي ( ): هو عدد" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="تعريف التدفق المغناطيسي ($\Phi$): هو عدد خطوط المجال المغناطيسي التي تخترق سطحاً ما بشكل عمودي، ويُقاس بوحدة الويبر ($\text{Wb}$)." onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">تعريف التدفق المغناطيسي (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Φ</mi></mrow></math></span>): هو عدد خطوط المجال المغناطيسي التي تخترق سطحاً ما بشكل عمودي، ويُقاس بوحدة الويبر (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mtext>Wb</mtext></mrow></math></span>).</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #3)</div><div class="txt-box dst-box" dir="auto">تعريف التدفق المغناطيسي (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Φ</mi></mrow></math></span>): هو عدد خطوط المجال المغناطيسي التي تخترق سطحاً ما بشكل عمودي، ويُقاس بوحدة الويبر (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mtext>Wb</mtext></mrow></math></span>).</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-1-4" data-tab="alignment" data-id="AL_4" data-sev="ok" data-cat="all" data-search="1 فقرة word #4 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي قانون / قاعدة قانون فاراداي: تتناسب القوة الدافعة الكهربائية التأثيرية ($\varepsilon$) طردياً مع المعدل الزمني للتغير في التدفق المغناطيسي، وتُعطى بالعلاقة: $$\varepsilon = -n \cdot \frac{\delta \phi}{\delta t}$$ قانون فاراداي: تتناسب القوة الدافعة الكهربائية التأثيرية ($\varepsilon$) طردياً مع المعدل الزمني للتغير في التدفق المغناطيسي، وتُعطى بالعلاقة: $$\varepsilon = -n \cdot \frac{\delta \phi}{\delta t}$$ ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">قانون / قاعدة</span>
+              <strong class="iss-title">صفحة الأصل 1 ⇄ فقرة Word #4</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_4" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>1</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #4</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="قانون فاراداي: تتناسب القوة الدافعة الكهربائية التأثيرية" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="قانون فاراداي: تتناسب القوة الدافعة الكهربائية التأثيرية ($\varepsilon$) طردياً مع المعدل الزمني للتغير في التدفق المغناطيسي، وتُعطى بالعلاقة: $$\varepsilon = -N \cdot \frac{\Delta \Phi}{\Delta t}$$" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">قانون فاراداي: تتناسب القوة الدافعة الكهربائية التأثيرية (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">ε</mi></mrow></math></span>) طردياً مع المعدل الزمني للتغير في التدفق المغناطيسي، وتُعطى بالعلاقة: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mi>N</mi><mo>·</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></math></div></div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #4)</div><div class="txt-box dst-box" dir="auto">قانون فاراداي: تتناسب القوة الدافعة الكهربائية التأثيرية (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">ε</mi></mrow></math></span>) طردياً مع المعدل الزمني للتغير في التدفق المغناطيسي، وتُعطى بالعلاقة: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mi>N</mi><mo>·</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></math></div></div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-1-5" data-tab="alignment" data-id="AL_5" data-sev="ok" data-cat="all" data-search="1 فقرة word #5 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي سؤال علّل / فسّر علل: وجود الإشارة السالبة في قانون فاراداي للحث الكهرومغناطيسي؟ علل: وجود الإشارة السالبة في قانون فاراداي للحث الكهرومغناطيسي؟
+الإجابة النموذجية: تدل الإشارة السالبة (وفق قانون لنز) على أن اتجاه التيار التأثيري المتولد يعاكس دائماً التغير في التدفق المغناطيسي المسبب له. ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">سؤال علّل / فسّر</span>
+              <strong class="iss-title">صفحة الأصل 1 ⇄ فقرة Word #5</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_5" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>1</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #5</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="علل: وجود الإشارة السالبة في قانون فاراداي" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="علل: وجود الإشارة السالبة في قانون فاراداي للحث الكهرومغناطيسي؟
+الإجابة النموذجية: تدل الإشارة السالبة (وفق قانون لنز) على أن اتجاه التيار التأثيري المتولد يعاكس دائماً التغير في التدفق المغناطيسي المسبب له." onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">علل: وجود الإشارة السالبة في قانون فاراداي للحث الكهرومغناطيسي؟</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #5)</div><div class="txt-box dst-box" dir="auto">علل: وجود الإشارة السالبة في قانون فاراداي للحث الكهرومغناطيسي؟<br/>الإجابة النموذجية: تدل الإشارة السالبة (وفق قانون لنز) على أن اتجاه التيار التأثيري المتولد يعاكس دائماً التغير في التدفق المغناطيسي المسبب له.</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-1-6" data-tab="alignment" data-id="AL_6" data-sev="ok" data-cat="all" data-search="1 فقرة word #6 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي مسألة محلولة مثال محلول: ملف عدد لفاته $n = 200$ لفة، تغيّر التدفق المغناطيسي خلاله من $0.02\text{ wb}$ إلى $0.08\text{ wb}$ خلال زمن $\delta t = 0.3\text{ s}$. احسب القوة الدافعة الكهربائية التأثيرية المتولدة. مثال محلول: ملف عدد لفاته $n = 200$ لفة، تغيّر التدفق المغناطيسي خلاله من $0.02\text{ wb}$ إلى $0.08\text{ wb}$ خلال زمن $\delta t = 0.3\text{ s}$. احسب القوة الدافعة الكهربائية التأثيرية المتولدة.
+المعطيات: $n = 200$، $\delta \phi = 0.08 - 0.02 = 0.06\text{ wb}$، $\delta t = 0.3\text{ s}$
+القانون: $$\varepsilon = -n \cdot \frac{\delta \phi}{\delta t}$$
+التعويض: $$\varepsilon = -200 \cdot \frac{0.06}{0.3} = -40\text{ v}$$
+الإجابة النموذجية: $\varepsilon = -40\text{ v}$ (ومقدارها $40\text{ v}$). ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">مسألة محلولة</span>
+              <strong class="iss-title">صفحة الأصل 1 ⇄ فقرة Word #6</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_6" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>1</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #6</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="مثال محلول: ملف عدد لفاته لفة، تغيّر" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="مثال محلول: ملف عدد لفاته $N = 200$ لفة، تغيّر التدفق المغناطيسي خلاله من $0.02\text{ Wb}$ إلى $0.08\text{ Wb}$ خلال زمن $\Delta t = 0.3\text{ s}$. احسب القوة الدافعة الكهربائية التأثيرية المتولدة.
+المعطيات: $N = 200$، $\Delta \Phi = 0.08 - 0.02 = 0.06\text{ Wb}$، $\Delta t = 0.3\text{ s}$
+القانون: $$\varepsilon = -N \cdot \frac{\Delta \Phi}{\Delta t}$$
+التعويض: $$\varepsilon = -200 \cdot \frac{0.06}{0.3} = -40\text{ V}$$
+الإجابة النموذجية: $\varepsilon = -40\text{ V}$ (ومقدارها $40\text{ V}$)." onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">مثال محلول: ملف عدد لفاته <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow></math></span> لفة، تغيّر التدفق المغناطيسي خلاله من <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mn>0.02</mn><mtext> Wb</mtext></mrow></math></span> إلى <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mn>0.08</mn><mtext> Wb</mtext></mrow></math></span> خلال زمن <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0.3</mn><mtext> s</mtext></mrow></math></span>. احسب القوة الدافعة الكهربائية التأثيرية المتولدة.</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #6)</div><div class="txt-box dst-box" dir="auto">مثال محلول: ملف عدد لفاته <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow></math></span> لفة، تغيّر التدفق المغناطيسي خلاله من <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mn>0.02</mn><mtext> Wb</mtext></mrow></math></span> إلى <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mn>0.08</mn><mtext> Wb</mtext></mrow></math></span> خلال زمن <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0.3</mn><mtext> s</mtext></mrow></math></span>. احسب القوة الدافعة الكهربائية التأثيرية المتولدة.<br/>المعطيات: <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow></math></span>، <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi><mo>=</mo><mn>0.08</mn><mo>-</mo><mn>0.02</mn><mo>=</mo><mn>0.06</mn><mtext> Wb</mtext></mrow></math></span>، <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>=</mo><mn>0.3</mn><mtext> s</mtext></mrow></math></span><br/>القانون: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mi>N</mi><mo>·</mo><mfrac><mrow><mi mathvariant="normal">Δ</mi><mi mathvariant="normal">Φ</mi></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac></mrow></math></div><br/>التعويض: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mn>200</mn><mo>·</mo><mfrac><mrow><mn>0.06</mn></mrow><mrow><mn>0.3</mn></mrow></mfrac><mo>=</mo><mo>-</mo><mn>40</mn><mtext> V</mtext></mrow></math></div><br/>الإجابة النموذجية: <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">ε</mi><mo>=</mo><mo>-</mo><mn>40</mn><mtext> V</mtext></mrow></math></span> (ومقدارها <span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mn>40</mn><mtext> V</mtext></mrow></math></span>).</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-2-7" data-tab="alignment" data-id="AL_7" data-sev="ok" data-cat="all" data-search="2 فقرة word #7 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي عنوان وحدة / درس الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">عنوان وحدة / درس</span>
+              <strong class="iss-title">صفحة الأصل 2 ⇄ فقرة Word #7</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_7" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>2</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #7</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #7)</div><div class="txt-box dst-box" dir="auto">الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-2-8" data-tab="alignment" data-id="AL_8" data-sev="ok" data-cat="all" data-search="2 فقرة word #8 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني عنوان وحدة / درس الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">عنوان وحدة / درس</span>
+              <strong class="iss-title">صفحة الأصل 2 ⇄ فقرة Word #8</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_8" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>2</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #8</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #8)</div><div class="txt-box dst-box" dir="auto">الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-2-9" data-tab="alignment" data-id="AL_9" data-sev="ok" data-cat="all" data-search="2 فقرة word #9 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني قانون / قاعدة قانون حساب الأس الهيدروجيني: $$\text{ph} = -\log[\text{h}_3\text{o}^+]$$ وتفاعل التعادل القياسي: $$\ce{h2so4 + 2naoh -&gt; na2so4 + 2h2o}$$ قانون حساب الأس الهيدروجيني: $$\text{ph} = -\log[\text{h}_3\text{o}^+]$$ وتفاعل التعادل القياسي: $$\ce{h2so4 + 2naoh -&gt; na2so4 + 2h2o}$$ ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">قانون / قاعدة</span>
+              <strong class="iss-title">صفحة الأصل 2 ⇄ فقرة Word #9</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_9" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>2</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #9</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="قانون حساب الأس الهيدروجيني: وتفاعل التعادل القياسي" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="قانون حساب الأس الهيدروجيني: $$\text{pH} = -\log[\text{H}_3\text{O}^+]$$ وتفاعل التعادل القياسي: $$\ce{H2SO4 + 2NaOH -&gt; Na2SO4 + 2H2O}$$" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">قانون حساب الأس الهيدروجيني: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mtext>pH</mtext><mo>=</mo><mo>-</mo><mi mathvariant="normal">log</mi><mo>[</mo><msub><mrow><mtext>H</mtext></mrow><mrow><mn>3</mn></mrow></msub><msup><mrow><mtext>O</mtext></mrow><mrow><mo>+</mo></mrow></msup><mo>]</mo></mrow></math></div> وتفاعل التعادل القياسي: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>S</mi><msub><mrow><mi>O</mi></mrow><mrow><mn>4</mn></mrow></msub><mo>+</mo><mn>2</mn><mi>N</mi><mi>a</mi><mi>O</mi><mi>H</mi><mo>→</mo><mi>N</mi><msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>S</mi><msub><mrow><mi>O</mi></mrow><mrow><mn>4</mn></mrow></msub><mo>+</mo><mn>2</mn><msub><mrow><mi>H</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>O</mi></mrow></math></div></div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #9)</div><div class="txt-box dst-box" dir="auto">قانون حساب الأس الهيدروجيني: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><mtext>pH</mtext><mo>=</mo><mo>-</mo><mi mathvariant="normal">log</mi><mo>[</mo><msub><mrow><mtext>H</mtext></mrow><mrow><mn>3</mn></mrow></msub><msup><mrow><mtext>O</mtext></mrow><mrow><mo>+</mo></mrow></msup><mo>]</mo></mrow></math></div> وتفاعل التعادل القياسي: <div class="sci-math-block" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr"><mrow><msub><mrow><mi>H</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>S</mi><msub><mrow><mi>O</mi></mrow><mrow><mn>4</mn></mrow></msub><mo>+</mo><mn>2</mn><mi>N</mi><mi>a</mi><mi>O</mi><mi>H</mi><mo>→</mo><mi>N</mi><msub><mrow><mi>a</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>S</mi><msub><mrow><mi>O</mi></mrow><mrow><mn>4</mn></mrow></msub><mo>+</mo><mn>2</mn><msub><mrow><mi>H</mi></mrow><mrow><mn>2</mn></mrow></msub><mi>O</mi></mrow></math></div></div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-2-10" data-tab="alignment" data-id="AL_10" data-sev="ok" data-cat="all" data-search="2 فقرة word #10 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني جدول مقارنة جدول مقارنة بين الخلية الجلفانية والخلية الإلكتروليتية جدول مقارنة بين الخلية الجلفانية والخلية الإلكتروليتية
+وجه المقارنة | الخلية الجلفانية | الخلية الإلكتروليتية
+نوع التفاعل | تلقائي ($\delta g &lt; 0$) | غير تلقائي ($\delta g &gt; 0$)
+تحول الطاقة | كيميائية إلى كهربائية | كهربائية إلى كيميائية
+إشارة الأنود | سالب ($-$) | موجب ($+$) ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">جدول مقارنة</span>
+              <strong class="iss-title">صفحة الأصل 2 ⇄ فقرة Word #10</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_10" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>2</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #10</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="جدول مقارنة بين الخلية الجلفانية والخلية الإلكتروليتية" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="جدول مقارنة بين الخلية الجلفانية والخلية الإلكتروليتية
+وجه المقارنة | الخلية الجلفانية | الخلية الإلكتروليتية
+نوع التفاعل | تلقائي ($\Delta G &lt; 0$) | غير تلقائي ($\Delta G &gt; 0$)
+تحول الطاقة | كيميائية إلى كهربائية | كهربائية إلى كيميائية
+إشارة الأنود | سالب ($-$) | موجب ($+$)" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">جدول مقارنة بين الخلية الجلفانية والخلية الإلكتروليتية</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #10)</div><div class="txt-box dst-box" dir="auto">جدول مقارنة بين الخلية الجلفانية والخلية الإلكتروليتية<br/>وجه المقارنة | الخلية الجلفانية | الخلية الإلكتروليتية<br/>نوع التفاعل | تلقائي (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>G</mi><mo>&lt;</mo><mn>0</mn></mrow></math></span>) | غير تلقائي (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mi mathvariant="normal">Δ</mi><mi>G</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span>)<br/>تحول الطاقة | كيميائية إلى كهربائية | كهربائية إلى كيميائية<br/>إشارة الأنود | سالب (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mo>-</mo></mrow></math></span>) | موجب (<span class="sci-ltr" dir="ltr"><math xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr"><mrow><mo>+</mo></mrow></math></span>)</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-2-11" data-tab="alignment" data-id="AL_11" data-sev="ok" data-cat="all" data-search="2 فقرة word #11 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني اختيار من متعدد اختر اختر
+أ) 1
+ب) 3
+ج) 7
+د) 11
+الإجابة النموذجية: ب) 3 ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">اختيار من متعدد</span>
+              <strong class="iss-title">صفحة الأصل 2 ⇄ فقرة Word #11</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_11" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>2</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #11</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="اختر" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="اختر
+أ) 1
+ب) 3
+ج) 7
+د) 11
+الإجابة النموذجية: ب) 3" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">اختر</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #11)</div><div class="txt-box dst-box" dir="auto">اختر<br/>أ) 1<br/>ب) 3<br/>ج) 7<br/>د) 11<br/>الإجابة النموذجية: ب) 3</div></div></div></div>
+        </article>
+        <article class="rev-card align-card" id="align-p-2-12" data-tab="alignment" data-id="AL_12" data-sev="ok" data-cat="all" data-search="2 فقرة word #12 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني اختيار من متعدد اختر اختر
+أ) تسلا (t)
+ب) ويبر (wb)
+ج) هنري (h)
+د) أمبير (a)
+الإجابة النموذجية: ب) ويبر (wb) ">
+          <div class="card-head" style="border-right-color:#15803D; background:#F0FDF4;">
+            <div class="head-right">
+              <span class="sev-pill" style="background:#15803D;">سليم وجاهز</span>
+              <span class="cat-pill">اختيار من متعدد</span>
+              <strong class="iss-title">صفحة الأصل 2 ⇄ فقرة Word #12</strong>
+            </div>
+            <label class="done-toggle">
+              <input type="checkbox" class="rev-check" data-check-id="al_12" onchange="onCheckToggle(this)" />
+              <span>تمت المطابقة</span>
+            </label>
+          </div>
+          <div class="loc-strip">
+            <span class="loc-pill loc-orig">📄 صفحة الأصل: <b>2</b></span>
+            <span class="loc-pill loc-word">📝 الموضع في Word: <b>فقرة Word #12</b></span>
+            <span class="loc-pill loc-sec">📂 الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي — الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني</span>
+            <div class="loc-actions">
+              <button type="button" class="act-btn primary" data-copy="اختر" onclick="copyFromAttr(this, 'تم نسخ عبارة البحث — اضغط Ctrl+F في Word وألصقها')">🔍 نسخ للبحث في Word (Ctrl+F)</button>
+              <button type="button" class="act-btn" data-copy="اختر
+أ) تسلا (T)
+ب) ويبر (Wb)
+ج) هنري (H)
+د) أمبير (A)
+الإجابة النموذجية: ب) ويبر (Wb)" onclick="copyFromAttr(this, 'تم نسخ نص الصفحة بالكامل')">📋 نسخ النص</button>
+            </div>
+          </div>
+          <div class="iss-body"><div class="cmp-grid"><div class="txt-col"><div class="col-lbl">الأصل / المسودة</div><div class="txt-box src-box" dir="auto">اختر</div></div><div class="txt-col"><div class="col-lbl">النص المُصدّر في ملف Word (فقرة Word #12)</div><div class="txt-box dst-box" dir="auto">اختر<br/>أ) تسلا (T)<br/>ب) ويبر (Wb)<br/>ج) هنري (H)<br/>د) أمبير (A)<br/>الإجابة النموذجية: ب) ويبر (Wb)</div></div></div></div>
+        </article>
+  </section>
+
+  
+</main>
+
+<div id="toast" class="toast"></div>
+<div id="lightbox" class="lightbox hidden" onclick="closeLightbox()">
+  <button type="button" class="lightbox-close" onclick="closeLightbox()">✕ إغلاق</button>
+  <img id="lbImg" src="" alt="" onclick="event.stopPropagation()" />
+  <div id="lbCap" class="lightbox-cap"></div>
+</div>
+
+<script>
+const STORAGE_KEY = "abs_review_v281__";
+let activeTab = "alignment";
+let sevFilter = "all";
+let catFilter = "all";
+let fontSz = 15;
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function copyFromAttr(btn, okMsg) {
+  const val = btn.getAttribute("data-copy") || "";
+  if (!val) { showToast("لا يوجد نص للنسخ في هذا البند"); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(() => showToast(okMsg)).catch(() => fallbackCopy(val, okMsg));
+  } else {
+    fallbackCopy(val, okMsg);
+  }
+}
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast(okMsg); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function zoomFont(d) {
+  fontSz = Math.min(22, Math.max(12, fontSz + d));
+  document.documentElement.style.setProperty("--font-sz", fontSz + "px");
+}
+function toggleTheme() {
+  const r = document.documentElement;
+  r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+}
+function openLightbox(src, cap) {
+  document.getElementById("lbImg").src = src;
+  document.getElementById("lbCap").textContent = cap || "";
+  document.getElementById("lightbox").classList.remove("hidden");
+}
+function closeLightbox() {
+  document.getElementById("lightbox").classList.add("hidden");
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById("panelIssues").classList.toggle("hidden", tab !== "issues");
+  document.getElementById("panelAlign").classList.toggle("hidden", tab !== "alignment");
+  document.getElementById("tabBtnIssues").classList.toggle("active", tab === "issues");
+  document.getElementById("tabBtnAlign").classList.toggle("active", tab === "alignment");
+  applyFilters();
+}
+function jumpToPage(anchorId) {
+  if (!anchorId) return;
+  switchTab("alignment");
+  const el = document.getElementById(anchorId);
+  if (el) {
+    el.classList.remove("hidden");
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+function setSevFilter(btn) {
+  document.querySelectorAll("[data-fsev]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  sevFilter = btn.getAttribute("data-fsev");
+  applyFilters();
+}
+function setCatFilter(btn) {
+  document.querySelectorAll("[data-fcat]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  catFilter = btn.getAttribute("data-fcat");
+  applyFilters();
+}
+function applyFilters() {
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const rootSel = activeTab === "issues" ? "#panelIssues .rev-card" : "#panelAlign .rev-card";
+  document.querySelectorAll(rootSel).forEach(card => {
+    const sev = card.getAttribute("data-sev") || "";
+    const cat = card.getAttribute("data-cat") || "all";
+    const txt = card.getAttribute("data-search") || "";
+    const isRev = card.classList.contains("reviewed");
+    let okSev = true;
+    if (sevFilter === "unreviewed") okSev = !isRev;
+    else if (sevFilter !== "all") okSev = (sev === sevFilter);
+    const okCat = (activeTab !== "issues") || (catFilter === "all") || (cat === catFilter);
+    const okQ = !q || txt.includes(q);
+    card.classList.toggle("hidden", !(okSev && okCat && okQ));
+  });
+}
+
+function loadChecks() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+  document.querySelectorAll(".rev-check").forEach(cb => {
+    const k = cb.getAttribute("data-check-id");
+    if (saved[k]) {
+      cb.checked = true;
+      cb.closest(".rev-card").classList.add("reviewed");
+    }
+  });
+  updateProgress();
+}
+function onCheckToggle(cb) {
+  const card = cb.closest(".rev-card");
+  card.classList.toggle("reviewed", cb.checked);
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (e) {}
+  saved[cb.getAttribute("data-check-id")] = cb.checked;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {}
+  updateProgress();
+  if (sevFilter === "unreviewed") applyFilters();
+}
+function updateProgress() {
+  const all = document.querySelectorAll(".rev-check");
+  if (!all.length) return;
+  let done = 0;
+  all.forEach(c => { if (c.checked) done++; });
+  const pct = Math.round((done / all.length) * 100);
+  document.getElementById("progText").textContent = "تقدّم المراجعة: " + done + " / " + all.length + " (" + pct + "%)";
+  document.getElementById("progFill").style.width = pct + "%";
+}
+window.addEventListener("DOMContentLoaded", () => { loadChecks(); applyFilters(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+</script>
+</body>
+</html>

@@ -2730,6 +2730,13 @@ def _v70_v66_patch_docx_equations(docx_path: Path) -> None:
     if not docx_path.is_file():
         return
     try:
+        # V2.8.0 EdTech: Convert inline & display LaTeX/chemistry into genuine editable Word OMML equations
+        import edtech_scientific_suite as _eds
+        if _eds.upgrade_docx_equations_to_omml(docx_path) > 0:
+            return
+    except Exception:
+        pass
+    try:
         from docx import Document
         from docx.enum.text import WD_ALIGN_PARAGRAPH
         from docx.oxml import OxmlElement
@@ -2760,13 +2767,21 @@ def _v70_v66_patch_epub_equations(epub_path: Path) -> None:
     if not epub_path.is_file():
         return
     sci_css = (
-        "\n/* V70 Scientific Notes Clean Equation Isolation (No Forced Colors) */\n"
-        ".sci-equation { direction: ltr; unicode-bidi: isolate; text-align: center; "
+        "\n/* V70+V2.8 Scientific Notes Clean MathML & Equation Isolation (No Forced Colors) */\n"
+        ".sci-equation, .sci-math-block { direction: ltr; unicode-bidi: isolate; text-align: center; "
         "margin: 0.9em auto; padding: 0.45em 0.7em; border-inline-start: 3px solid currentColor; "
-        "overflow-x: auto; font-family: Consolas, monospace; font-size: 0.92em; }\n"
+        "overflow-x: auto; font-size: 1.05em; }\n"
+        ".sci-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }\n"
+        "math { font-family: 'Cambria Math', 'STIX Two Math', serif; color: currentColor; }\n"
         ".sci-figure { text-align: center; margin: 1em auto; break-inside: avoid; }\n"
         ".sci-figure img { max-width: 100%; height: auto; }\n"
     )
+    _eds_mod = None
+    try:
+        import edtech_scientific_suite as _eds_mod
+    except Exception:
+        _eds_mod = None
+
     tmp_p = epub_path.with_suffix(".v70sci.epub")
     try:
         with zipfile.ZipFile(epub_path, "r") as zin, zipfile.ZipFile(tmp_p, "w") as zout:
@@ -2780,15 +2795,27 @@ def _v70_v66_patch_epub_equations(epub_path: Path) -> None:
                 low = item.filename.lower()
                 if low.endswith(".css"):
                     txt = data.decode("utf-8", errors="replace")
-                    if "V70 Scientific Notes Clean Equation Isolation" not in txt:
+                    if "V70+V2.8 Scientific Notes Clean MathML" not in txt:
                         data = (txt.rstrip() + sci_css).encode("utf-8")
                 elif low.endswith(".xhtml") and "chapter_" in low:
                     txt = data.decode("utf-8", errors="replace")
-                    txt = re.sub(
-                        r"<p([^>]*)>(\s*\$\$[\s\S]+?\$\$\s*)</p>",
-                        r'<div class="sci-equation"\1>\2</div>',
-                        txt,
-                    )
+                    if _eds_mod is not None:
+                        txt = re.sub(
+                            r"<p([^>]*)>\s*(\$\$[\s\S]+?\$\$)\s*</p>",
+                            lambda m: f'<div class="sci-equation"{m.group(1)}>{_eds_mod.latex_to_mathml(m.group(2), display=True)}</div>',
+                            txt,
+                        )
+                        txt = re.sub(
+                            r"(\\ce\{[^{}]+\}|\$[^$\n<>]+\$)",
+                            lambda m: f'<span class="sci-ltr" dir="ltr">{_eds_mod.latex_to_mathml(m.group(1), display=False)}</span>',
+                            txt,
+                        )
+                    else:
+                        txt = re.sub(
+                            r"<p([^>]*)>(\s*\$\$[\s\S]+?\$\$\s*)</p>",
+                            r'<div class="sci-equation"\1>\2</div>',
+                            txt,
+                        )
                     data = txt.encode("utf-8")
                 zout.writestr(item, data, compress_type=zipfile.ZIP_DEFLATED)
         tmp_p.replace(epub_path)
@@ -2806,12 +2833,37 @@ if "rebuild_from_review_flags" in globals() and not getattr(globals()["rebuild_f
     def rebuild_from_review_flags(flags_json_path: Path, *args, **kwargs):
         res = _prev_v70_rebuild(flags_json_path, *args, **kwargs)
         try:
-            if _v70_v66_preset_enabled(Path(flags_json_path)):
+            fp = Path(flags_json_path)
+            if _v70_v66_preset_enabled(fp):
                 if isinstance(res, dict):
                     if res.get("docx_path"):
                         _v70_v66_patch_docx_equations(Path(res["docx_path"]))
                     if res.get("epub_path"):
                         _v70_v66_patch_epub_equations(Path(res["epub_path"]))
+                    # V2.8.0 EdTech: Automatically generate Interactive Mobile HTML5, Question Bank JSON,
+                    # RAG AI Tutor JSON, and Scientific QA Audit when EdTech bundle is active
+                    if str(os.environ.get("ABS_EDTECH_BUNDLE", "1")).strip().lower() in ("1", "true", "yes", "on"):
+                        try:
+                            import edtech_scientific_suite as _eds
+                            brand_k = os.environ.get("ABS_EDTECH_BRAND", "standard")
+                            custom_b = os.environ.get("ABS_EDTECH_CUSTOM_BRAND", "")
+                            wm_txt = os.environ.get("ABS_EDTECH_WATERMARK", "")
+                            ed_out = fp.parent / f"{re.sub(r'_review_flags$', '', fp.stem)}_EdTech_Bundle"
+                            ed_res = _eds.export_edtech_bundle_from_file(
+                                fp,
+                                ed_out,
+                                brand_key=brand_k,
+                                custom_brand_name=custom_b,
+                                watermark_text=wm_txt,
+                                make_docx=True,
+                                make_mobile_html=str(os.environ.get("ABS_EDTECH_MOBILE", "1")) != "0",
+                                make_qbank=str(os.environ.get("ABS_EDTECH_QBANK", "1")) != "0",
+                                make_rag=str(os.environ.get("ABS_EDTECH_RAG", "1")) != "0",
+                                make_audit=True,
+                            )
+                            res["edtech_bundle"] = ed_res
+                        except Exception:
+                            pass
         except Exception:
             pass
         return res

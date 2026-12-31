@@ -9,6 +9,8 @@ __pycache__/
 
 # Local secrets & user settings (never commit API keys)
 gemini_config.json
+pending_books.json
+token_wallet.json
 user_settings.json
 .env
 *.sqlite

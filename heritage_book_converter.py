@@ -315,6 +315,10 @@ class BookConverterGUI:
 
         self.var_export_docx = tk.BooleanVar(value=True)
         self.scientific_notes_var = tk.BooleanVar(value=False)
+        self.edtech_brand_var = tk.StringVar(value="قياسي (أخضر وذهبي)")
+        self.edtech_mobile_var = tk.BooleanVar(value=True)
+        self.edtech_qbank_var = tk.BooleanVar(value=True)
+        self.edtech_rag_var = tk.BooleanVar(value=True)
         self.pdf_opt = tk.BooleanVar(value=False)
         self.epub_opt = tk.BooleanVar(value=True)
         self.kfx_opt = tk.BooleanVar(value=False)
@@ -612,6 +616,11 @@ class BookConverterGUI:
             "⇄  تحويل وورد إلى EPUB",
             lambda: __import__("ui_word_to_epub_widget")._run_word_to_epub_tk(self.root, self._tool_btn_w2e),
             "#EEF4F0",
+        )
+        self._tool_btn_edtech = _make_tool_btn(
+            "⚗  المذكرات العلمية",
+            lambda: __import__("ui_edtech_dialog").open_edtech_scientific_dialog(self.root, _ui_txt),
+            "#F5DFB0",
         )
         self._tool_btn_upd = _make_tool_btn(
             "↻  التحقق من التحديثات",
@@ -1068,18 +1077,97 @@ class BookConverterGUI:
         row_f2.pack(fill="x", pady=(6, 0))
         f_opts._v70_sci_added = True
         self._v70_sci_row = row_f2
+
+        edtech_strip = tk.Frame(
+            f_opts,
+            bg="#F4F8F6",
+            highlightbackground="#D6E4DD",
+            highlightthickness=1,
+            padx=10,
+            pady=6,
+        )
+        self._edtech_options_strip = edtech_strip
+
+        _ed_brand_map = {
+            "قياسي (أخضر وذهبي)": "standard",
+            "أكاديمي (أزرق ملكي)": "academic_royal",
+            "علمي عصري (فيروزي)": "modern_teal",
+        }
+
+        def _sync_edtech_env(*_a) -> None:
+            on = bool(self.scientific_notes_var.get())
+            os.environ["ABS_SCIENTIFIC_NOTES"] = "1" if on else "0"
+            os.environ["ABS_EDTECH_BUNDLE"] = "1" if on else "0"
+            os.environ["ABS_EDTECH_BRAND"] = _ed_brand_map.get(self.edtech_brand_var.get(), "standard")
+            os.environ["ABS_EDTECH_MOBILE"] = "1" if self.edtech_mobile_var.get() else "0"
+            os.environ["ABS_EDTECH_QBANK"] = "1" if self.edtech_qbank_var.get() else "0"
+            os.environ["ABS_EDTECH_RAG"] = "1" if self.edtech_rag_var.get() else "0"
+            if on:
+                if not edtech_strip.winfo_manager():
+                    edtech_strip.pack(fill="x", pady=(6, 0))
+            else:
+                if edtech_strip.winfo_manager():
+                    edtech_strip.pack_forget()
+
         self._v70_sci_cb = tk.Checkbutton(
             row_f2,
-            text=_ui_txt("وضع «مذكرة علمية» (عزل المعادلات والرموز وحماية دقة الصور)"),
+            text=_ui_txt("وضع «مذكرة علمية EdTech» (معادلات OMML + موبايل تفاعلي + بنك أسئلة JSON)"),
             variable=self.scientific_notes_var,
-            command=lambda: os.environ.__setitem__("ABS_SCIENTIFIC_NOTES", "1" if self.scientific_notes_var.get() else "0"),
+            command=_sync_edtech_env,
             bg=self.card_bg,
             activebackground=self.card_bg,
             fg=self.ink,
-            font=(self.font_ui, 9),
+            font=(self.font_ui, 9, "bold"),
             cursor="hand2",
         )
         self._v70_sci_cb.pack(side="right")
+
+        tk.Label(
+            edtech_strip,
+            text=_ui_txt("نمط الهوية:"),
+            font=(self.font_ui, 8, "bold"),
+            bg="#F4F8F6",
+            fg=self.nav_bg,
+        ).pack(side="right", padx=(4, 0))
+        _ed_cb = ttk.Combobox(
+            edtech_strip,
+            textvariable=self.edtech_brand_var,
+            values=list(_ed_brand_map.keys()),
+            state="readonly",
+            width=22,
+        )
+        _ed_cb.pack(side="right", padx=(0, 10))
+        _ed_cb.bind("<<ComboboxSelected>>", _sync_edtech_env)
+
+        for _lbl, _var in (
+            ("موبايل HTML5", self.edtech_mobile_var),
+            ("بنك الأسئلة JSON", self.edtech_qbank_var),
+            ("RAG للمعلم الذكي", self.edtech_rag_var),
+        ):
+            tk.Checkbutton(
+                edtech_strip,
+                text=_ui_txt(_lbl),
+                variable=_var,
+                command=_sync_edtech_env,
+                bg="#F4F8F6",
+                activebackground="#F4F8F6",
+                fg=self.ink,
+                font=(self.font_ui, 8),
+                cursor="hand2",
+            ).pack(side="right", padx=(6, 0))
+
+        tk.Button(
+            edtech_strip,
+            text=_ui_txt("توليد عينة تجريبية ↗"),
+            font=(self.font_ui, 8, "bold"),
+            bg=self.gold,
+            fg="#FFFFFF",
+            relief="flat",
+            padx=8,
+            pady=2,
+            cursor="hand2",
+            command=lambda: __import__("ui_edtech_dialog").open_edtech_scientific_dialog(self.root, _ui_txt),
+        ).pack(side="left")
 
         tk.Checkbutton(
             row_f2,
@@ -3200,11 +3288,22 @@ class BookConverterGUI:
         self.root.after(1000, self._eta_schedule_tick)
 
     def _set_busy(self, busy: bool) -> None:
-        self.btn.config(state="disabled" if busy else "normal")
-        self.merge_btn.config(state="disabled" if busy else "normal")
-        self.stop_btn.config(state="normal" if busy else "disabled")
-        self.pause_btn.config(state="normal" if busy else "disabled")
-        self.resume_btn.config(state="disabled")
+        state_idle = "disabled" if busy else "normal"
+        state_run = "normal" if busy else "disabled"
+        for attr, st in (
+            ("btn", state_idle),
+            ("translate_btn", state_idle),
+            ("merge_btn", state_idle),
+            ("stop_btn", state_run),
+            ("pause_btn", state_run),
+            ("resume_btn", "disabled"),
+        ):
+            w = getattr(self, attr, None)
+            if w is not None:
+                try:
+                    w.config(state=st)
+                except Exception:
+                    pass
         self._eta_reset(busy)
 
     def _request_pause(self) -> None:
@@ -6125,6 +6224,16 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v70_sc
     def _v70_worker(self, pdf, out, *args, **kwargs):
         on = bool(self.scientific_notes_var.get()) if hasattr(self, "scientific_notes_var") else False
         _v70_os.environ["ABS_SCIENTIFIC_NOTES"] = "1" if on else "0"
+        _v70_os.environ["ABS_EDTECH_BUNDLE"] = "1" if on else "0"
+        _b_map = {"قياسي (أخضر وذهبي)": "standard", "أكاديمي (أزرق ملكي)": "academic_royal", "علمي عصري (فيروزي)": "modern_teal"}
+        if hasattr(self, "edtech_brand_var"):
+            _v70_os.environ["ABS_EDTECH_BRAND"] = _b_map.get(self.edtech_brand_var.get(), "standard")
+        if hasattr(self, "edtech_mobile_var"):
+            _v70_os.environ["ABS_EDTECH_MOBILE"] = "1" if self.edtech_mobile_var.get() else "0"
+        if hasattr(self, "edtech_qbank_var"):
+            _v70_os.environ["ABS_EDTECH_QBANK"] = "1" if self.edtech_qbank_var.get() else "0"
+        if hasattr(self, "edtech_rag_var"):
+            _v70_os.environ["ABS_EDTECH_RAG"] = "1" if self.edtech_rag_var.get() else "0"
         try:
             _wd = pbs.get_book_work_dir(out, pdf)
             _wd.mkdir(parents=True, exist_ok=True)
@@ -6136,6 +6245,11 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v70_sc
                         "flag_low_dpi": on,
                         "inline_docx_figures": on,
                         "clean_epub3_css": True,
+                        "edtech_brand": _v70_os.environ.get("ABS_EDTECH_BRAND", "standard"),
+                        "edtech_omml": on,
+                        "edtech_mobile_html": _v70_os.environ.get("ABS_EDTECH_MOBILE", "1") != "0",
+                        "edtech_qbank_json": _v70_os.environ.get("ABS_EDTECH_QBANK", "1") != "0",
+                        "edtech_rag_json": _v70_os.environ.get("ABS_EDTECH_RAG", "1") != "0",
                     },
                     ensure_ascii=False,
                     indent=2,
@@ -6552,7 +6666,12 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                         out_chunks.append({**ch, "text": clean_src, "dst_text": dst})
                         audit_rows.append({
                             "chunk_id": ch["chunk_id"],
-                            "page_number": idx,
+                            "page_number": ch.get("page_number") or idx,
+                            "orig_page": ch.get("page_number") or idx,
+                            "word_para_index": idx,
+                            "kind": ch.get("kind", "body"),
+                            "source_text": clean_src,
+                            "target_text": dst,
                             "status": status,
                             "issues": [i.__dict__ for i in issues],
                         })
@@ -6568,14 +6687,19 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                         quarantined_ids.append(ch["chunk_id"])
                         audit_rows.append({
                             "chunk_id": ch["chunk_id"],
-                            "page_number": idx,
+                            "page_number": ch.get("page_number") or idx,
+                            "orig_page": ch.get("page_number") or idx,
+                            "word_para_index": idx,
+                            "kind": ch.get("kind", "body"),
+                            "source_text": clean_src,
+                            "target_text": "",
                             "status": "fn_missing",
                             "issues": [{
                                 "severity": "critical",
                                 "code": "TRUNCATED",
                                 "chunk_id": ch["chunk_id"],
                                 "message": f"فشل الاتصال/الترجمة: {err_msg}",
-                                "source_excerpt": clean_src[:120],
+                                "source_excerpt": clean_src[:240],
                                 "target_excerpt": "",
                             }],
                         })
@@ -6595,6 +6719,7 @@ if "BookConverterGUI" in globals() and not getattr(BookConverterGUI, "_is_v71_tr
                             results=audit_rows,
                             book_title=stem,
                             filename=f"{stem}_audit_diff.html",
+                            word_filename=f"{stem}.docx",
                         )
 
                     if quarantined_ids:

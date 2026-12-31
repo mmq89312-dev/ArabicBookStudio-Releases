@@ -331,6 +331,9 @@ class TranslationEngineV2:
         result = {
             "chunk_id": chunk.chunk_id,
             "page_number": chunk.page_number,
+            "kind": "footnote" if chunk.is_footnote else "body",
+            "source_text": clean_src,
+            "target_text": best_restored,
             "translated": best_restored,
             "status": best_status,
             "issues": [i.__dict__ for i in best_issues],

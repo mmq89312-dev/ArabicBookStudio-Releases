@@ -1,0 +1,138 @@
+{
+  "schema_version": "edtech.qbank.v1",
+  "generated_at": "2026-12-31T12:21:33",
+  "platform_brand": "المذكرة الأكاديمية الرقمية",
+  "curriculum": "وزارة التربية — دولة الكويت",
+  "title": "عينة مذكرة الفيزياء والكيمياء — الصف الثاني عشر العلمي",
+  "subject": "الفيزياء والكيمياء (نموذج تجريبي B2B)",
+  "grade": "الصف الثاني عشر العلمي",
+  "author": "فريق المحتوى العلمي",
+  "total_questions": 5,
+  "counts_by_type": {
+    "definition": 1,
+    "explain": 1,
+    "problem": 1,
+    "mcq": 2
+  },
+  "questions": [
+    {
+      "id": "Q_001",
+      "source_block_id": "B_0003",
+      "type": "definition",
+      "unit": "الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية",
+      "lesson": "الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي",
+      "page_number": 1,
+      "question_text": "تعريف التدفق المغناطيسي ($\\Phi$): هو عدد خطوط المجال المغناطيسي التي تخترق سطحاً ما بشكل عمودي، ويُقاس بوحدة الويبر ($\\text{Wb}$).",
+      "options": [],
+      "answer_text": "",
+      "solution_steps": [],
+      "math_latex": [
+        "\\Phi",
+        "\\text{Wb}"
+      ],
+      "math_mathml": [
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mi mathvariant=\"normal\">Φ</mi></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mtext>Wb</mtext></mrow></math>"
+      ],
+      "needs_teacher_review": true
+    },
+    {
+      "id": "Q_002",
+      "source_block_id": "B_0005",
+      "type": "explain",
+      "unit": "الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية",
+      "lesson": "الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي",
+      "page_number": 1,
+      "question_text": "علل: وجود الإشارة السالبة في قانون فاراداي للحث الكهرومغناطيسي؟",
+      "options": [],
+      "answer_text": "تدل الإشارة السالبة (وفق قانون لنز) على أن اتجاه التيار التأثيري المتولد يعاكس دائماً التغير في التدفق المغناطيسي المسبب له.",
+      "solution_steps": [],
+      "math_latex": [],
+      "math_mathml": [],
+      "needs_teacher_review": false
+    },
+    {
+      "id": "Q_003",
+      "source_block_id": "B_0006",
+      "type": "problem",
+      "unit": "الوحدة الأولى: الحث الكهرومغناطيسي والدوائر الكهربائية",
+      "lesson": "الدرس الأول: قانون فاراداي للحث الكهرومغناطيسي",
+      "page_number": 1,
+      "question_text": "مثال محلول: ملف عدد لفاته $N = 200$ لفة، تغيّر التدفق المغناطيسي خلاله من $0.02\\text{ Wb}$ إلى $0.08\\text{ Wb}$ خلال زمن $\\Delta t = 0.3\\text{ s}$. احسب القوة الدافعة الكهربائية التأثيرية المتولدة.",
+      "options": [],
+      "answer_text": "$\\varepsilon = -40\\text{ V}$ (ومقدارها $40\\text{ V}$).",
+      "solution_steps": [
+        "المعطيات: $N = 200$، $\\Delta \\Phi = 0.08 - 0.02 = 0.06\\text{ Wb}$، $\\Delta t = 0.3\\text{ s}$",
+        "القانون: $$\\varepsilon = -N \\cdot \\frac{\\Delta \\Phi}{\\Delta t}$$",
+        "التعويض: $$\\varepsilon = -200 \\cdot \\frac{0.06}{0.3} = -40\\text{ V}$$"
+      ],
+      "math_latex": [
+        "N = 200",
+        "0.02\\text{ Wb}",
+        "0.08\\text{ Wb}",
+        "\\Delta t = 0.3\\text{ s}",
+        "\\varepsilon = -40\\text{ V}",
+        "40\\text{ V}",
+        "N = 200",
+        "\\Delta \\Phi = 0.08 - 0.02 = 0.06\\text{ Wb}",
+        "\\Delta t = 0.3\\text{ s}",
+        "\\varepsilon = -N \\cdot \\frac{\\Delta \\Phi}{\\Delta t}",
+        "\\varepsilon = -200 \\cdot \\frac{0.06}{0.3} = -40\\text{ V}"
+      ],
+      "math_mathml": [
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mn>0.02</mn><mtext> Wb</mtext></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mn>0.08</mn><mtext> Wb</mtext></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mi mathvariant=\"normal\">Δ</mi><mi>t</mi><mo>=</mo><mn>0.3</mn><mtext> s</mtext></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mi mathvariant=\"normal\">ε</mi><mo>=</mo><mo>-</mo><mn>40</mn><mtext> V</mtext></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mn>40</mn><mtext> V</mtext></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mi>N</mi><mo>=</mo><mn>200</mn></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mi mathvariant=\"normal\">Δ</mi><mi mathvariant=\"normal\">Φ</mi><mo>=</mo><mn>0.08</mn><mo>-</mo><mn>0.02</mn><mo>=</mo><mn>0.06</mn><mtext> Wb</mtext></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" dir=\"ltr\"><mrow><mi mathvariant=\"normal\">Δ</mi><mi>t</mi><mo>=</mo><mn>0.3</mn><mtext> s</mtext></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" dir=\"ltr\"><mrow><mi mathvariant=\"normal\">ε</mi><mo>=</mo><mo>-</mo><mi>N</mi><mo>·</mo><mfrac><mrow><mi mathvariant=\"normal\">Δ</mi><mi mathvariant=\"normal\">Φ</mi></mrow><mrow><mi mathvariant=\"normal\">Δ</mi><mi>t</mi></mrow></mfrac></mrow></math>",
+        "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" dir=\"ltr\"><mrow><mi mathvariant=\"normal\">ε</mi><mo>=</mo><mo>-</mo><mn>200</mn><mo>·</mo><mfrac><mrow><mn>0.06</mn></mrow><mrow><mn>0.3</mn></mrow></mfrac><mo>=</mo><mo>-</mo><mn>40</mn><mtext> V</mtext></mrow></math>"
+      ],
+      "needs_teacher_review": false
+    },
+    {
+      "id": "Q_004",
+      "source_block_id": "B_0011",
+      "type": "mcq",
+      "unit": "الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي",
+      "lesson": "الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني",
+      "page_number": 2,
+      "question_text": "اختر",
+      "options": [
+        "أ) 1",
+        "ب) 3",
+        "ج) 7",
+        "د) 11"
+      ],
+      "answer_text": "ب) 3",
+      "solution_steps": [],
+      "math_latex": [],
+      "math_mathml": [],
+      "needs_teacher_review": false
+    },
+    {
+      "id": "Q_005",
+      "source_block_id": "B_0012",
+      "type": "mcq",
+      "unit": "الوحدة الثانية: الكيمياء الكهربائية والاتزان الكيميائي",
+      "lesson": "الدرس الأول: تفاعلات الأكسدة والاختزال وحساب الأس الهيدروجيني",
+      "page_number": 2,
+      "question_text": "اختر",
+      "options": [
+        "أ) تسلا (T)",
+        "ب) ويبر (Wb)",
+        "ج) هنري (H)",
+        "د) أمبير (A)"
+      ],
+      "answer_text": "ب) ويبر (Wb)",
+      "solution_steps": [],
+      "math_latex": [],
+      "math_mathml": [],
+      "needs_teacher_review": false
+    }
+  ]
+}

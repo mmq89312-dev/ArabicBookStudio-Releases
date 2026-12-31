@@ -37,8 +37,8 @@ if not shutil.which("tesseract"):
         pytesseract.pytesseract.tesseract_cmd = str(win_tesseract)
 
 
-APP_VERSION = "2.7.0 Pro"
-_VOUCHER_SECRET = b"HERITAGE-BOOK-APP-2026-COMMERCIAL-KEY"
+APP_VERSION = "2.8.0 Pro"
+_VOUCHER_SECRET = os.environ.get("ABS_VOUCHER_SECRET", "").encode("utf-8")
 _DEFAULT_TOKENS_PER_PAGE = 1700
 _MAX_TOKENS_PER_PAGE = 2500
 _API_USD_PER_1M_TOKENS = 0.25
@@ -309,6 +309,8 @@ def redeem_voucher_code(code_str: str) -> tuple[bool, str, int]:
         m = re.match(r"^(BOOK-(\d+)P-([A-Z0-9]+))-([A-F0-9]{6})$", clean)
         if not m:
             return False, "صيغة كود الشحن غير صحيحة.", 0
+        if not _VOUCHER_SECRET:
+            return False, "نظام أكواد الشحن غير مفعّل في هذا الإصدار.", 0
         base, pages_str, _, given_sig = m.groups()
         expected_sig = (
             hmac.new(_VOUCHER_SECRET, base.encode("utf-8"), hashlib.sha256)
@@ -1638,6 +1640,12 @@ def extract_page_content_gemini(
             prev_ctx = ""
 
     ocr_user_prompt = f"فرّغ وحلّل صفحة رقم {page_info['page_number']} تحليلاً مطبعياً وتحريرياً جاهزاً للنشر."
+    if str(os.environ.get("ABS_SCIENTIFIC_NOTES", "0")).strip().lower() in ("1", "true", "yes", "on"):
+        try:
+            import edtech_scientific_suite as _eds_ocr
+            ocr_user_prompt += _eds_ocr.SCIENTIFIC_OCR_DIRECTIVE
+        except Exception:
+            pass
     if prev_ctx:
         ocr_user_prompt += (
             f"\n[سياق نهاية الصفحة السابقة (للقراءة فقط — لا تُعد تفريغه)]: «{prev_ctx}»\n"
@@ -12449,44 +12457,124 @@ for _m_fn in ("_write_scholarly_audit_report", "build_epub_from_pages", "export_
             return _wrapper
         globals()[_m_fn] = _mk_meta(_old_m)
 # === END V69.17 LOCK BOOK META ===
-# === V70.1_SCIENTIFIC_PROCESSOR_BRIDGE: ربط ScientificNotesProcessor الفعلي ===
-if "_v70_apply_scientific_notes_pass" in globals() and not getattr(globals()["_v70_apply_scientific_notes_pass"], "_is_v70_1_wrapped", False):
-    _prev_v70_sci_pass = _v70_apply_scientific_notes_pass
-
-    def _v70_apply_scientific_notes_pass(pages_data, work_dir, preset, on_log=None):
-        stats = _prev_v70_sci_pass(pages_data, work_dir, preset, on_log=on_log)
-        try:
-            from scientific_notes_and_exporters_v2 import ScientificNotesProcessor
-            proc = ScientificNotesProcessor(work_dir=Path(work_dir))
-            sci_tokens_count = 0
-            if preset.get("isolate_equations", True):
-                for p in (pages_data or []):
-                    if not isinstance(p, dict):
+# === V70.1_SCIENTIFIC_PROCESSOR_BRIDGE: ربط ScientificNotesProcessor الفعلي + EdTech v2.8 ===
+def _v70_apply_scientific_notes_pass(pages_data, work_dir, preset, on_log=None):
+    stats = {"scientific_tokens_detected": 0, "assets_hash": "none", "edtech_blocks": 0}
+    try:
+        from scientific_notes_and_exporters_v2 import ScientificNotesProcessor
+        proc = ScientificNotesProcessor(work_dir=Path(work_dir))
+        sci_tokens_count = 0
+        if (preset or {}).get("isolate_equations", True):
+            for p in (pages_data or []):
+                if not isinstance(p, dict):
+                    continue
+                for blk in (p.get("blocks") or []):
+                    if not isinstance(blk, dict):
                         continue
-                    for blk in (p.get("blocks") or []):
-                        if not isinstance(blk, dict):
-                            continue
-                        txt = str(blk.get("text") or "")
-                        if not txt:
-                            continue
-                        _masked, vault = proc.isolate_scientific_tokens(txt)
-                        if vault:
-                            sci_tokens_count += len(vault)
-                            blk["scientific_tokens"] = len(vault)
-                            if blk.get("type") not in ("h1", "h2", "h3", "equation", "math"):
-                                blk["type"] = "equation"
-            assets_hash = proc.compute_assets_hash()
-            stats["scientific_tokens_detected"] = sci_tokens_count
-            stats["assets_hash"] = assets_hash
-            if callable(on_log):
-                on_log(
-                    f"[مذكرة علمية V70.1 — ScientificNotesProcessor] "
-                    f"رموز/معادلات مرصودة: {sci_tokens_count} | بصمة الأصول: {assets_hash[:12]}"
-                )
-        except Exception as _v70_1_err:
-            if callable(on_log):
-                on_log(f"[تنبيه V70.1] {_v70_1_err}")
-        return stats
+                    txt = str(blk.get("text") or "")
+                    if not txt:
+                        continue
+                    _masked, vault = proc.isolate_scientific_tokens(txt)
+                    if vault:
+                        sci_tokens_count += len(vault)
+                        blk["scientific_tokens"] = len(vault)
+        assets_hash = proc.compute_assets_hash()
+        stats["scientific_tokens_detected"] = sci_tokens_count
+        stats["assets_hash"] = assets_hash
+        try:
+            import edtech_scientific_suite as _eds
+            edu_blocks = _eds.classify_pages_to_edublocks(pages_data or [])
+            audit = _eds.run_scientific_audit(edu_blocks)
+            stats["edtech_blocks"] = len(edu_blocks)
+            stats["qa_score"] = audit["qa_score"]
+        except Exception:
+            pass
+        if callable(on_log):
+            on_log(
+                f"[مذكرة علمية EdTech v2.8] "
+                f"رموز/معادلات مرصودة: {sci_tokens_count} | كتل تعليمية: {stats.get('edtech_blocks', 0)} | "
+                f"درجة السلامة: {stats.get('qa_score', 100)}% | بصمة الأصول: {assets_hash[:12]}"
+            )
+    except Exception as _v70_1_err:
+        if callable(on_log):
+            on_log(f"[تنبيه V70.1] {_v70_1_err}")
+    return stats
 
-    _v70_apply_scientific_notes_pass._is_v70_1_wrapped = True
+_v70_apply_scientific_notes_pass._is_v70_1_wrapped = True
 # === END V70.1_SCIENTIFIC_PROCESSOR_BRIDGE ===
+
+# === V2.8.1_UNIFIED_DIGITIZATION_REPORT: تقرير المراجعة والمطابقة الشامل (الأصل PDF <-> Word) ===
+if "_write_scholarly_audit_report" in globals() and not getattr(globals()["_write_scholarly_audit_report"], "_v281_unified", False):
+    _prev_v281_write_audit = _write_scholarly_audit_report
+
+    def _write_scholarly_audit_report(output_dir: str, book_title: str, pdf_stem: str) -> Path | None:
+        rep_path = _prev_v281_write_audit(output_dir, book_title, pdf_stem)
+        try:
+            if not rep_path:
+                return rep_path
+            rp = Path(rep_path)
+            import review_report_suite as _rrs
+
+            # Collect full digitized pages from live state or sibling *_review_flags.json
+            pages_list = []
+            st = globals().get("_V69_7_BOOK_STATE")
+            if isinstance(st, dict):
+                cand = st.get("pages") or st.get("ordered_pages") or []
+                if isinstance(cand, list) and cand:
+                    pages_list = cand
+
+            stem_clean = re.sub(r"_audit_diff(?:_\d+)?$", "", rp.stem)
+            if not pages_list:
+                for rf in (
+                    rp.parent / f"{stem_clean}_review_flags.json",
+                    rp.parent / f"{pdf_stem}_review_flags.json",
+                ):
+                    if rf.is_file():
+                        try:
+                            loaded = json.loads(rf.read_text(encoding="utf-8", errors="replace"))
+                            if isinstance(loaded, list):
+                                pages_list = loaded
+                                break
+                        except Exception:
+                            pass
+            if not pages_list:
+                cand_rfs = sorted(rp.parent.glob("*_review_flags.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+                if cand_rfs:
+                    try:
+                        loaded = json.loads(cand_rfs[0].read_text(encoding="utf-8", errors="replace"))
+                        if isinstance(loaded, list):
+                            pages_list = loaded
+                    except Exception:
+                        pass
+
+            # Locate original PDF for embedded zoomable page thumbnails
+            pdf_ctx = globals().get("_V69_14_PDF_CTX") or {}
+            pdf_cand = str(pdf_ctx.get("pdf_path") or "").strip()
+            if not pdf_cand:
+                ctx_s = getattr(_SCHOLARLY_CTX, "pdf_path", "") or ""
+                pdf_cand = str(ctx_s).strip()
+            pdf_p = Path(pdf_cand) if pdf_cand and Path(pdf_cand).is_file() else None
+
+            # Locate matching exported Word filename
+            word_fname = f"{stem_clean}.docx"
+            for dx in (rp.parent / f"{stem_clean}.docx", rp.parent / f"{pdf_stem}.docx"):
+                if dx.is_file():
+                    word_fname = dx.name
+                    break
+
+            _rrs.build_digitization_unified_report(
+                rp,
+                book_title=book_title or stem_clean,
+                word_filename=word_fname,
+                pages_data=pages_list,
+                diffs=_sp_get_list("diffs"),
+                visual_checks=_sp_get_list("visual_checks"),
+                fn_issues=_sp_get_list("fn_issues"),
+                pdf_path=pdf_p,
+            )
+        except Exception:
+            pass
+        return rep_path
+
+    _write_scholarly_audit_report._v281_unified = True
+# === END V2.8.1_UNIFIED_DIGITIZATION_REPORT ===

@@ -758,7 +758,12 @@ class TranslationStudioWindow:
             out_list.append({**ch, "text": clean_src, "dst_text": dst})
             audit_rows.append({
                 "chunk_id": ch["chunk_id"],
-                "page_number": idx,
+                "page_number": ch.get("page_number") or idx,
+                "orig_page": ch.get("page_number") or idx,
+                "word_para_index": idx,
+                "kind": ch.get("kind", "body"),
+                "source_text": clean_src,
+                "target_text": dst,
                 "status": status,
                 "issues": [i.__dict__ for i in issues],
             })
@@ -848,6 +853,7 @@ class TranslationStudioWindow:
                     results=self.audit_results,
                     book_title=stem,
                     filename=f"{stem}_audit_diff.html",
+                    word_filename=f"{stem}.docx",
                 )
                 extra_msg = f"\n  - {a_out}"
             self._append_log(f"تم التصدير بنجاح:\n  - {d_out}\n  - {e_out}{extra_msg}")

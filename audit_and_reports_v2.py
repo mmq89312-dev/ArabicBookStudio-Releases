@@ -90,7 +90,7 @@ STATUS_BADGES = {
 
 
 class AuditDiffReporter:
-    """Generates priority-sorted audit_diff.html with readiness & coreference notes."""
+    """Generates unified self-contained translation review & alignment report (audit_diff.html)."""
 
     def generate(
         self,
@@ -99,134 +99,101 @@ class AuditDiffReporter:
         discourse_map: Optional[dict] = None,
         book_title: str = "ArabicBookStudio Report",
         filename: str = "audit_diff.html",
+        word_filename: str = "",
     ) -> Path:
-        all_issues: List[dict] = []
-        counts = {"ready": 0, "term_review": 0, "fn_missing": 0}
+        import review_report_suite as _rrs
+
+        unified_issues: List[dict] = []
+        alignment_items: List[dict] = []
         blocked_chunk_ids: List[str] = []
 
-        for r in results:
-            st = r.get("status", "ready")
-            counts[st] = counts.get(st, 0) + 1
+        cur_section = ""
+        iss_seq = 0
+
+        for idx, r in enumerate(results or [], start=1):
+            st = str(r.get("status") or "ready")
+            cid = str(r.get("chunk_id") or f"P_{idx}").strip()
+            orig_pg = r.get("orig_page") or r.get("page_number") or idx
+            word_idx = r.get("word_para_index") or idx
+            kind = str(r.get("kind") or "body").lower()
+            src_full = str(r.get("source_text") or r.get("source") or "")
+            dst_full = str(r.get("target_text") or r.get("translated_text") or r.get("translated") or r.get("target") or "")
+            sec = str(r.get("section") or "")
+
+            if sec:
+                cur_section = sec
+            elif kind in ("h1", "h2", "h3", "heading", "title") and (dst_full or src_full):
+                cur_section = (dst_full or src_full)[:80]
+
+            if kind == "footnote":
+                word_ref = f"حاشية سفلية في Word ({cid})"
+                kind_lbl = "حاشية سفلية"
+            elif kind in ("h1", "h2", "h3", "heading", "title"):
+                word_ref = f"عنوان — فقرة Word #{word_idx}"
+                kind_lbl = "عنوان فصل / قسم"
+            else:
+                word_ref = f"فقرة Word #{word_idx}"
+                kind_lbl = "فقرة مترجمة"
+
             if st == "fn_missing":
-                cid = str(r.get("chunk_id", "")).strip()
                 if cid and cid not in blocked_chunk_ids:
                     blocked_chunk_ids.append(cid)
-            for iss in r.get("issues", []):
-                item = dict(iss)
-                item["page_number"] = r.get("page_number", 0)
-                all_issues.append(item)
+                al_status = "critical"
+            elif st == "term_review":
+                al_status = "warning"
+            else:
+                al_status = "ok"
 
-        # Sort from highest priority (critical) to lowest (info), then by page number
-        all_issues.sort(key=lambda x: (SEVERITY_ORDER.get(x.get("severity", "info"), 2), x.get("page_number", 0)))
+            row_issues = r.get("issues") or []
+            for iss in row_issues:
+                iss_seq += 1
+                item = dict(iss) if isinstance(iss, dict) else getattr(iss, "__dict__", {})
+                src_ex = str(item.get("source_excerpt") or src_full)
+                tgt_ex = str(item.get("target_excerpt") or dst_full)
+                unified_issues.append({
+                    "id": f"TR_{iss_seq:04d}",
+                    "severity": str(item.get("severity") or ("critical" if st == "fn_missing" else "warning")),
+                    "code": str(item.get("code") or st),
+                    "message": str(item.get("message") or ""),
+                    "orig_page": orig_pg,
+                    "word_ref": f"{word_ref} ({cid})",
+                    "section": cur_section,
+                    "source_text": src_ex,
+                    "exported_text": tgt_ex,
+                    "search_phrase": _rrs.extract_word_search_phrase(tgt_ex or src_ex),
+                })
 
-        overall_status = (
-            "fn_missing" if counts["fn_missing"] > 0
-            else "term_review" if counts["term_review"] > 0
-            else "ready"
+            # Fallback snippet if full text wasn't provided by legacy callers
+            if not src_full and row_issues:
+                first_i = row_issues[0] if isinstance(row_issues[0], dict) else getattr(row_issues[0], "__dict__", {})
+                src_full = str(first_i.get("source_excerpt") or "")
+                dst_full = str(first_i.get("target_excerpt") or "")
+
+            if src_full or dst_full:
+                alignment_items.append({
+                    "index": idx,
+                    "orig_page": orig_pg,
+                    "word_ref": word_ref,
+                    "section": cur_section,
+                    "kind_label": kind_lbl,
+                    "status": al_status,
+                    "source_text": src_full,
+                    "exported_text": dst_full,
+                    "search_phrase": _rrs.extract_word_search_phrase(dst_full or src_full),
+                })
+
+        out_path = Path(work_dir) / filename
+        inferred_word = word_filename or (f"{book_title}.docx" if not str(book_title).lower().endswith(".docx") else book_title)
+        return _rrs.render_unified_review_report(
+            out_path,
+            mode="translation",
+            book_title=book_title,
+            word_filename=inferred_word,
+            issues=unified_issues,
+            alignment_items=alignment_items,
+            discourse_map=discourse_map,
+            blocked_ids=blocked_chunk_ids,
         )
-        badge_text, badge_fg, badge_bg = STATUS_BADGES[overall_status]
-
-        export_stop_banner = ""
-        if counts["fn_missing"] > 0:
-            ids_preview = ", ".join(html.escape(c) for c in blocked_chunk_ids[:25])
-            extra_n = f" (+{len(blocked_chunk_ids) - 25})" if len(blocked_chunk_ids) > 25 else ""
-            export_stop_banner = f"""
-            <div class="stop-banner">
-              <strong>⛔ بوابة النشر موقوفة (Export Blocked):</strong>
-              توجد <b>{counts['fn_missing']}</b> مقاطع حرجة (نقص وسم/هامش، تسرّب وسوم، أو بتر في الترجمة) لم تُحفظ في الكاش.
-              يُمنع اعتماد النسخة للنشر قبل إعادة ترجمة المقاطع التالية ومعالجتها:
-              <div class="blocked-ids"><code>{ids_preview}{extra_n}</code></div>
-            </div>
-            """
-
-        rows_html = []
-        for idx, iss in enumerate(all_issues, 1):
-            sev = iss.get("severity", "info")
-            sev_label, fg, bg = SEVERITY_LABELS.get(sev, SEVERITY_LABELS["info"])
-            chunk_id = html.escape(str(iss.get("chunk_id", "")))
-            code = html.escape(str(iss.get("code", "")))
-            msg = html.escape(str(iss.get("message", "")))
-            src = html.escape(str(iss.get("source_excerpt", "")))
-            tgt = html.escape(str(iss.get("target_excerpt", "")))
-            page = iss.get("page_number", "-")
-
-            rows_html.append(f"""
-            <div class="issue-card" style="border-right: 5px solid {fg}; background: {bg};">
-                <div class="issue-head">
-                    <span class="pill" style="background:{fg}; color:#fff;">#{idx} {sev_label}</span>
-                    <span class="meta">الكود: <b>{code}</b> | الصفحة: <b>{page}</b> | المقطع: <code>{chunk_id}</code></span>
-                    <button class="jump-btn" onclick="copyChunkId('{chunk_id}')">نسخ معرّف المقطع للقفز</button>
-                </div>
-                <p class="msg">{msg}</p>
-                <div class="diff-grid">
-                    <div><b>الأصل:</b><div class="box">{src}</div></div>
-                    <div><b>المترجم/النهائي:</b><div class="box">{tgt}</div></div>
-                </div>
-            </div>
-            """)
-
-        # Coreference & Discourse Map section
-        coref_html = "<p>لا توجد ملاحظات ضمائر مسجلة في هذه الجلسة.</p>"
-        if discourse_map:
-            coref_json = html.escape(json.dumps(discourse_map, ensure_ascii=False, indent=2))
-            coref_html = f"<pre class='code-box'>{coref_json}</pre>"
-
-        doc = f"""<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<title>تقرير التدقيق — {html.escape(book_title)}</title>
-<style>
-  body {{ font-family: 'Segoe UI', Tahoma, sans-serif; background:#f7f8fa; color:#222; margin:0; padding:24px; line-height:1.6; }}
-  .container {{ max-width: 1100px; margin: auto; }}
-  .header {{ background:#fff; padding:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.06); margin-bottom:20px; }}
-  .badge {{ display:inline-block; padding:6px 14px; border-radius:20px; font-weight:bold; color:{badge_fg}; background:{badge_bg}; }}
-  .stop-banner {{ margin-top:14px; padding:14px 16px; border-radius:8px; background:#ffebee; border:2px solid #c62828; color:#7f0000; font-size:14px; }}
-  .blocked-ids {{ margin-top:8px; direction:ltr; text-align:left; background:#fff; padding:8px 10px; border-radius:6px; border:1px solid #ef9a9a; word-break:break-word; }}
-  .stats {{ display:flex; gap:16px; margin-top:12px; flex-wrap:wrap; }}
-  .stat {{ background:#f1f3f5; padding:8px 14px; border-radius:8px; font-size:14px; }}
-  .issue-card {{ padding:14px 16px; border-radius:8px; margin-bottom:14px; }}
-  .issue-head {{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }}
-  .pill {{ padding:3px 10px; border-radius:12px; font-size:12px; font-weight:bold; }}
-  .jump-btn {{ background:#263238; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px; }}
-  .jump-btn:hover {{ background:#37474f; }}
-  .diff-grid {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px; }}
-  .box {{ background:#fff; padding:10px; border-radius:6px; border:1px solid #ddd; font-size:14px; white-space:pre-wrap; }}
-  .code-box {{ background:#1e1e1e; color:#dcdcdc; padding:14px; border-radius:8px; overflow:auto; direction:ltr; text-align:left; font-size:13px; }}
-</style>
-<script>
-  function copyChunkId(id) {{
-    navigator.clipboard.writeText(id);
-    alert("تم نسخ معرّف المقطع: " + id + " — ابحث عنه مباشرة في working_copy.");
-  }}
-</script>
-</head>
-<body>
-<div class="container">
-  <div class="header">
-    <h2>تقرير التدقيق المصنّف بالأولوية (audit_diff) — {html.escape(book_title)}</h2>
-    <div class="badge">مؤشر الجاهزية: {badge_text}</div>
-    {export_stop_banner}
-    <div class="stats">
-      <div class="stat">جاهز (ready): <b>{counts['ready']}</b></div>
-      <div class="stat">مراجعة (term_review): <b>{counts['term_review']}</b></div>
-      <div class="stat">نقص وسم/هامش (fn_missing): <b>{counts['fn_missing']}</b></div>
-      <div class="stat">إجمالي الملاحظات: <b>{len(all_issues)}</b></div>
-    </div>
-  </div>
-
-  <h3>1. الملاحظات المرتّبة حسب الأولوية</h3>
-  {''.join(rows_html) if rows_html else '<p>لا توجد أي ملاحظات أو أخطاء — جميع المقاطع جاهزة.</p>'}
-
-  <h3>2. خريطة الضمائر والإحالات (book_discourse_map)</h3>
-  {coref_html}
-</div>
-</body>
-</html>"""
-
-        out_path = work_dir / filename
-        out_path.write_text(doc, encoding="utf-8")
-        return out_path
 
 
 # ---------------------------------------------------------------------------
